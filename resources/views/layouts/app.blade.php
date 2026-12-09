@@ -13,6 +13,7 @@
             <nav class="site-nav">
                 <a href="{{ route('posts.index') }}">Posts</a>
                 <a href="{{ route('projects.index') }}">Projects</a>
+                <a href="{{ route('search') }}">Search</a>
                 @auth
                     <a href="{{ route('admin.dashboard') }}">Admin</a>
                     <form method="POST" action="{{ route('logout') }}">
