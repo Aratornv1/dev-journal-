@@ -1,47 +1,22 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Dev Journal
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
+A personal blog and portfolio site built with Laravel 13 (PHP 8.3+), with a private admin area for one administrator.
 
-## Prerequisites
+## Commands
 
-Verify that PHP and Composer are available:
+- Run tests: `php artisan test` (Pest, in-memory SQLite)
+- Check code style: `vendor/bin/pint --test` (fix with `vendor/bin/pint`)
+- Start the dev server: `php artisan serve`
+- List routes: `php artisan route:list --except-vendor`
 
-```sh
-php -v
-composer -V
-```
+## Rules
 
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
+- Write everything in English: code, comments, UI text, error messages, tests, docs and commit messages.
+- Keep `php artisan test` and `vendor/bin/pint --test` passing before every commit.
+- Never commit `.env` or any secrets, and never print their values. Use `.env.example` for new settings.
+- Add or update a test for every behaviour change.
+- Follow the existing structure: controllers in `app/Http/Controllers`, validation in Form Requests, settings in `config/journal.php`.
 
-macOS:
+## Documentation
 
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+The full specification is in `dev-journal-documentation.md`. Keep it in sync with the code.
