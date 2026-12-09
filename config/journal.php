@@ -31,4 +31,6 @@ return [
 
     'posts_per_page' => 10,
 
+    'admin_posts_per_page' => 20,
+
 ];

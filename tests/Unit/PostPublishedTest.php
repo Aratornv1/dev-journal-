@@ -32,6 +32,17 @@ it('treats a future date as scheduled, not published', function () {
         ->and(Post::published()->count())->toBe(0);
 });
 
+it('selects scheduled and draft posts with their own scopes', function () {
+    Post::factory()->create(['slug' => 'published', 'published_at' => now()->subMinute()]);
+    Post::factory()->create(['slug' => 'boundary', 'published_at' => now()]);
+    Post::factory()->create(['slug' => 'scheduled', 'published_at' => now()->addSecond()]);
+    Post::factory()->draft()->create(['slug' => 'draft']);
+
+    expect(Post::published()->count())->toBe(2)
+        ->and(Post::scheduled()->pluck('slug')->all())->toBe(['scheduled'])
+        ->and(Post::draft()->pluck('slug')->all())->toBe(['draft']);
+});
+
 it('treats no date as a draft', function () {
     $post = Post::factory()->draft()->create(['slug' => 'draft']);
 

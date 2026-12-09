@@ -675,6 +675,7 @@ The seeder refuses to create the admin when `ADMIN_PASSWORD` is empty, and it pr
 | `admin.email` | `ADMIN_EMAIL`, default `admin@example.com` | Email of the seeded account |
 | `admin.password` | `ADMIN_PASSWORD`, no default | Password of the seeded account; used only by `AdminSeeder` |
 | `posts_per_page` | Fixed value | Number of posts on one page of the public list (10) |
+| `admin_posts_per_page` | Fixed value | Number of posts on one page of the admin list (20) |
 
 ### Sessions
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\User;
 
 beforeEach(function () {
@@ -24,6 +25,27 @@ it('shows the dashboard with counts', function () {
     Post::factory()->scheduled()->create(['slug' => 'c']);
 
     $this->get('/admin')->assertOk()->assertSee('Published posts')->assertSee('Scheduled posts');
+});
+
+it('counts published, scheduled and draft posts and projects on the dashboard', function () {
+    Post::factory()->count(2)->sequence(fn ($s) => ['slug' => 'published-'.$s->index])->create();
+    Post::factory()->scheduled()->create(['slug' => 'scheduled-one']);
+    Post::factory()->draft()->count(3)->sequence(fn ($s) => ['slug' => 'draft-'.$s->index])->create();
+    Project::factory()->count(4)->create();
+
+    $this->get('/admin')
+        ->assertOk()
+        ->assertSee('<strong>2</strong> Published posts', false)
+        ->assertSee('<strong>1</strong> Scheduled posts', false)
+        ->assertSee('<strong>3</strong> Drafts', false)
+        ->assertSee('<strong>4</strong> Projects', false);
+});
+
+it('paginates the admin post list by the configured page size', function () {
+    config(['journal.admin_posts_per_page' => 2]);
+    Post::factory()->count(3)->sequence(fn ($s) => ['slug' => 'post-'.$s->index])->create();
+
+    $this->get('/admin/posts')->assertOk()->assertSee('Page 1 of 2');
 });
 
 it('creates a post with valid data', function () {

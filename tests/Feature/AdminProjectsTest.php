@@ -19,6 +19,29 @@ function validProject(array $overrides = []): array
     ], $overrides);
 }
 
+it('lists projects in order with edit and delete actions', function () {
+    Project::factory()->create(['title' => 'Second project', 'sort_order' => 2]);
+    Project::factory()->create(['title' => 'First project', 'sort_order' => 1]);
+
+    $this->get('/admin/projects')
+        ->assertOk()
+        ->assertSeeInOrder(['First project', 'Second project'])
+        ->assertSee('Edit')
+        ->assertSee('Delete');
+});
+
+it('shows an empty message when there are no projects', function () {
+    $this->get('/admin/projects')->assertOk()->assertSee('No projects yet.');
+});
+
+it('shows the project list with a status message after creating a project', function () {
+    $this->followingRedirects()
+        ->post('/admin/projects', validProject(['title' => 'Brand new project']))
+        ->assertOk()
+        ->assertSee('Project created.')
+        ->assertSee('Brand new project');
+});
+
 it('creates a project and defaults the sort order to 0', function () {
     $this->post('/admin/projects', validProject())
         ->assertRedirect('/admin/projects')

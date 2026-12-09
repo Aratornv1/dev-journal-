@@ -11,15 +11,11 @@ class DashboardController extends Controller
 {
     public function __invoke(): View
     {
-        $published = Post::published()->count();
-        $total = Post::count();
-        $scheduled = Post::whereNotNull('published_at')->where('published_at', '>', now())->count();
-
         return view('admin.dashboard', [
             'counts' => [
-                'Published posts' => $published,
-                'Scheduled posts' => $scheduled,
-                'Drafts' => $total - $published - $scheduled,
+                'Published posts' => Post::published()->count(),
+                'Scheduled posts' => Post::scheduled()->count(),
+                'Drafts' => Post::draft()->count(),
                 'Projects' => Project::count(),
             ],
         ]);

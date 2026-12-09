@@ -13,7 +13,7 @@ class PostController extends Controller
 {
     public function index(): View
     {
-        return view('admin.posts.index', ['posts' => Post::latest('id')->paginate(20)]);
+        return view('admin.posts.index', ['posts' => Post::latest('id')->paginate(config('journal.admin_posts_per_page'))]);
     }
 
     public function create(): View

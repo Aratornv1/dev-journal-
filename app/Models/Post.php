@@ -35,6 +35,24 @@ class Post extends Model
         $query->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
+    /**
+     * A post is scheduled when published_at is set and is in the future.
+     */
+    #[Scope]
+    protected function scheduled(Builder $query): void
+    {
+        $query->whereNotNull('published_at')->where('published_at', '>', now());
+    }
+
+    /**
+     * A post is a draft when published_at is not set.
+     */
+    #[Scope]
+    protected function draft(Builder $query): void
+    {
+        $query->whereNull('published_at');
+    }
+
     public function isPublished(): bool
     {
         return $this->published_at !== null && $this->published_at->lte(now());
