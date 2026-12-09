@@ -81,7 +81,7 @@ The project is the practice ground for the "Laravel guide". Each topic of the gu
 
 | Component | Requirement |
 |---|---|
-| PHP | 8.3 or newer. Laravel 13.x supports PHP 8.3 to 8.5. The development machine has PHP 8.5. |
+| PHP | 8.5 or newer (`"php": "^8.5"` in `composer.json`). Laravel 13.x itself supports PHP 8.3 to 8.5. The development machine has PHP 8.5. |
 | Composer | Version 2 |
 | Laravel | 13.x |
 | Node.js and npm | Used by the default project setup for frontend assets (`npm install`, `npm run build`) |
@@ -826,7 +826,7 @@ General checklist for any production deployment:
 | Web server document root | The `public/` directory only |
 | Logs | Checked after deployment, with no secrets in them |
 
-Laravel needs PHP 8.3 or newer and the extensions Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, Session, Tokenizer, and XML. **[verify]** the commands that prepare the application for production (configuration, route, and view caching) in the deployment documentation.
+This project needs PHP 8.5 or newer (Laravel itself needs 8.3 or newer) and the extensions Ctype, cURL, DOM, Fileinfo, Filter, Hash, Mbstring, OpenSSL, PCRE, PDO, Session, Tokenizer, and XML. **[verify]** the commands that prepare the application for production (configuration, route, and view caching) in the deployment documentation.
 
 ---
 

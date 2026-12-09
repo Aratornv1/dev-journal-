@@ -15,7 +15,7 @@ The full specification is in [dev-journal-documentation.md](dev-journal-document
 
 ## Requirements
 
-- PHP 8.3 or newer
+- PHP 8.5 or newer
 - Composer 2
 - Node.js and npm (only for the default Laravel asset setup; the pages use plain CSS)
 

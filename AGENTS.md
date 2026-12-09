@@ -1,6 +1,6 @@
 # Dev Journal
 
-A personal blog and portfolio site built with Laravel 13 (PHP 8.3+), with a private admin area for one administrator.
+A personal blog and portfolio site built with Laravel 13 (PHP 8.5+), with a private admin area for one administrator.
 
 ## Commands
 
