@@ -15,6 +15,7 @@ Route::get('/', HomeController::class)->name('home');
 Route::get('/posts', [PostController::class, 'index'])->name('posts.index');
 Route::get('/posts/{slug}', [PostController::class, 'show'])->name('posts.show');
 Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projects.show');
 Route::get('/search', SearchController::class)->name('search');
 Route::view('/about', 'about')->name('about');
 
