@@ -29,6 +29,25 @@ return [
         'password' => env('ADMIN_PASSWORD'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Author
+    |--------------------------------------------------------------------------
+    |
+    | Shown on the home page, the About page and in the footer. Empty values
+    | are left out of the pages.
+    |
+    */
+
+    'author' => [
+        'name' => env('JOURNAL_AUTHOR_NAME'),
+        'email' => env('JOURNAL_CONTACT_EMAIL'),
+        'github_url' => env('JOURNAL_GITHUB_URL'),
+    ],
+
+    // The "What I'm learning now" block on the home page. Empty hides it.
+    'learning_now' => 'Git flow, GitHub Actions, Docker and deploying to AWS.',
+
     'posts_per_page' => 10,
 
     'admin_posts_per_page' => 20,

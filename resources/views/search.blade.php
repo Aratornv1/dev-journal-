@@ -7,23 +7,19 @@
 
     @include('partials.errors')
 
-    <form method="GET" action="{{ route('search') }}">
-        <div class="field">
-            <label for="q">Search posts by title</label>
-            <input id="q" name="q" type="search" value="{{ $query }}" maxlength="100" required>
-        </div>
-        <button class="btn" type="submit">Search</button>
-    </form>
+    @include('partials.search-form', ['query' => $query])
 
     @if ($posts !== null)
         <h2>Results for “{{ $query }}”</h2>
 
-        @forelse ($posts as $post)
-            @include('partials.post-card', ['post' => $post])
-        @empty
+        @if ($posts->isEmpty())
             <p class="muted">No posts found.</p>
-        @endforelse
+        @else
+            @include('partials.post-list', ['posts' => $posts])
+        @endif
 
         {{ $posts->links('partials.pagination') }}
     @endif
+
+    <p><a href="{{ route('posts.index') }}">&larr; All posts</a></p>
 @endsection
