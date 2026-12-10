@@ -38,6 +38,38 @@ php artisan serve
 
 The site is available at `http://localhost:8000`. The admin area is at `/admin`. Outside production the seeder also creates example posts and projects.
 
+## Run with Docker
+
+You only need Docker; PHP and Composer are inside the image.
+
+1. Copy `.env.example` to `.env` and set `ADMIN_PASSWORD`.
+
+2. Build the image:
+
+   ```shell
+   docker build -t dev-journal .
+   ```
+
+3. If `APP_KEY` in `.env` is empty, generate a key and paste it after `APP_KEY=`:
+
+   ```shell
+   docker run --rm dev-journal php artisan key:generate --show
+   ```
+
+4. Start the site:
+
+   ```shell
+   docker run --rm --name dev-journal -p 8000:8000 -v "${PWD}/.env:/app/.env" dev-journal
+   ```
+
+5. In a second terminal, create the administrator and the example content:
+
+   ```shell
+   docker exec dev-journal php artisan db:seed
+   ```
+
+Open `http://localhost:8000`. Stop the site with `Ctrl+C`. The database lives inside the container, so it is removed when the container stops. This image runs the built-in PHP server and is meant for development, not for production.
+
 ## Tests
 
 ```shell
@@ -49,6 +81,18 @@ php artisan test
 ```shell
 vendor/bin/pint
 ```
+
+## Branches and pull requests
+
+Work goes through three branches: `dev` → `stage` → `main`.
+
+| Target  | Accepts pull requests from |
+|---------|----------------------------|
+| `dev`   | any branch                 |
+| `stage` | `dev` only                 |
+| `main`  | `stage` or `hotfix/*`      |
+
+GitHub Actions runs three checks on every pull request: `Pint` (code style), `Tests` (every test must pass) and `Source branch` (the table above).
 
 ## License
 
