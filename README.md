@@ -82,6 +82,16 @@ php artisan test
 vendor/bin/pint
 ```
 
+## Pre-push hook
+
+A Git hook runs Pint and the tests before every push and stops the push if either fails. Enable it once after cloning:
+
+```shell
+git config core.hooksPath .githooks
+```
+
+The hook checks the files in your working folder, including changes you have not committed. To skip it once, use `git push --no-verify`; GitHub Actions still runs the checks on the pull request.
+
 ## Branches and pull requests
 
 Work goes through three branches: `dev` → `stage` → `main`.
