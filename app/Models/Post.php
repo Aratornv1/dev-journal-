@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use Tempest\Highlight\CommonMark\HighlightExtension;
 
 #[Fillable(['title', 'slug', 'excerpt', 'body', 'published_at'])]
 class Post extends Model
@@ -97,6 +98,7 @@ class Post extends Model
 
     /**
      * Rule P-7: the body is Markdown. Raw HTML is shown as text and unsafe links are removed.
+     * Code blocks get syntax highlighting on the server; the colours are in public/css/site.css.
      */
     public function bodyHtml(): HtmlString
     {
@@ -105,7 +107,7 @@ class Post extends Model
             'allow_unsafe_links' => false,
             // A single line break in the text stays a line break on the page.
             'renderer' => ['soft_break' => "<br />\n"],
-        ]));
+        ], [new HighlightExtension]));
     }
 
     /**
