@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Home') · {{ config('app.name') }}</title>
     <link rel="stylesheet" href="{{ asset('css/site.css') }}">
+    {{-- No defer: the theme must be set before the page is drawn, or a dark page flashes white. --}}
+    <script src="{{ asset('js/theme.js') }}"></script>
 </head>
 <body>
     <header class="site-header">
@@ -22,6 +24,8 @@
                         <button class="btn-link" type="submit">Log out</button>
                     </form>
                 @endauth
+                {{-- Hidden until theme.js runs: without JavaScript the button could do nothing. --}}
+                <button class="theme-toggle" type="button" data-theme-toggle hidden>Dark theme</button>
             </nav>
         </div>
     </header>

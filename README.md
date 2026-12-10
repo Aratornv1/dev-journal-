@@ -12,6 +12,7 @@ The full specification is in [dev-journal-documentation.md](dev-journal-document
 - Private admin area for posts and projects, protected by login (one administrator, no registration).
 - Draft, scheduled and published posts. The state is calculated from `published_at`.
 - Dates stored in UTC and shown in a configurable time zone.
+- Light and dark theme.
 - Login rate limiting, CSRF protection, escaped output, `http`/`https`-only project links.
 
 ## Requirements

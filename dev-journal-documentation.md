@@ -552,7 +552,7 @@ If the slug field is empty, the request generates it from the title with `Str::s
 | `admin/posts/*` | List and forms for posts. The form has an "Insert code block" button (`public/js/admin-editor.js`) |
 | `admin/projects/*` | List and forms for projects |
 
-The layout uses Blade layout inheritance (`@extends`, `@section`, `@yield`). Styling is one plain CSS file, `public/css/site.css`, so the pages do not depend on the Vite build.
+The layout uses Blade layout inheritance (`@extends`, `@section`, `@yield`). Styling is one plain CSS file, `public/css/site.css`, so the pages do not depend on the Vite build. A button in the header switches between a light and a dark theme (`public/js/theme.js`); the choice is kept in the browser, and without one the device setting decides.
 
 ### Output escaping
 
@@ -751,7 +751,7 @@ For a project cloned from Git, the first-time steps are: `composer install`, cop
 
 ## 15. Testing
 
-Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 91 tests.
+Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 92 tests.
 
 ### Feature tests (HTTP level)
 

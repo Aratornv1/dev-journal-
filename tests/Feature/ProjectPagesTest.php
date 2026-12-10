@@ -33,6 +33,13 @@ it('shows the project page with its text rendered from Markdown', function () {
         ->assertDontSee('<script>alert(1)</script>', false);
 });
 
+it('offers a theme switch on every page', function () {
+    $this->get('/projects')
+        ->assertOk()
+        ->assertSee('data-theme-toggle', false)
+        ->assertSee('js/theme.js', false);
+});
+
 it('returns 404 for an unknown project', function () {
     $this->get('/projects/does-not-exist')->assertNotFound();
 });
