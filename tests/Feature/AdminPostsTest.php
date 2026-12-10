@@ -19,6 +19,13 @@ function validPost(array $overrides = []): array
     ], $overrides);
 }
 
+it('offers a button that inserts a code block into the post body', function () {
+    $this->get('/admin/posts/create')
+        ->assertOk()
+        ->assertSee('Insert code block')
+        ->assertSee('js/admin-editor.js', false);
+});
+
 it('shows the dashboard with counts', function () {
     Post::factory()->create(['slug' => 'a']);
     Post::factory()->draft()->create(['slug' => 'b']);

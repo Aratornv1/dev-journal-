@@ -141,7 +141,7 @@ There is no stored status column. The state is calculated from `published_at`, s
 
 | ID | Rule |
 |---|---|
-| J-1 | A project has a title, a short summary, and an optional longer description. |
+| J-1 | A project has a title, a unique slug, a short summary, and an optional longer description in Markdown. The cards show the summary; the description is shown on the project page. |
 | J-2 | A project may have a repository link and a live site link. Both must be valid URLs. |
 | J-3 | The projects page orders by `sort_order` (ascending), then by newest first. |
 | J-4 | All projects are public. |
@@ -319,6 +319,7 @@ An index on `published_at` helps the public post list. The unique slug column al
 | `repo_url` | string, 255 | Optional, valid URL |
 | `live_url` | string, 255 | Optional, valid URL |
 | `sort_order` | integer | Default 0 |
+| `slug` | string(170) | Unique; the address of the project page. Made from the title when empty |
 | `created_at`, `updated_at` | timestamps | Maintained by Eloquent |
 
 ### Migrations
@@ -400,6 +401,7 @@ All routes are in `routes/web.php`.
 | GET | `/posts` | `PostController@index` | Paginated list of published posts |
 | GET | `/posts/{slug}` | `PostController@show` | One published post. The slug is looked up inside `Post::published()`, so anything else gives 404 |
 | GET | `/projects` | `ProjectController@index` | The portfolio |
+| GET | `/projects/{slug}` | `ProjectController@show` | One project; an unknown slug gives 404 |
 | GET | `/search` | `SearchController` | Published posts whose title contains `q` |
 | GET | `/about` | view `about` | Static page about the author |
 
@@ -474,6 +476,7 @@ Use this command after every change to `routes/web.php`. Other options in the do
 | `PostController` | `index` | Load published posts, newest first, in pages. Return the list view |
 | `PostController` | `show` | Return the post view for a published post, with links to the previous and next published posts, otherwise `404` |
 | `ProjectController` | `index` | Load all projects in the display order |
+| `ProjectController` | `show` | Return the project page, otherwise `404` |
 
 Example of a thin controller method. `published()` is the model scope from the previous section:
 
@@ -541,11 +544,12 @@ If the slug field is empty, the request generates it from the title with `Str::s
 | `posts/index` | Search form and posts grouped by year, with pagination |
 | `posts/show` | One post with its reading time and links to its neighbours |
 | `projects/index` | Project cards |
+| `projects/show` | One project with its description |
 | `about` | About the author |
 | `search` | Search results |
 | `auth/login` | Login form |
 | `admin/dashboard` | Counts and shortcuts |
-| `admin/posts/*` | List and forms for posts |
+| `admin/posts/*` | List and forms for posts. The form has an "Insert code block" button (`public/js/admin-editor.js`) |
 | `admin/projects/*` | List and forms for projects |
 
 The layout uses Blade layout inheritance (`@extends`, `@section`, `@yield`). Styling is one plain CSS file, `public/css/site.css`, so the pages do not depend on the Vite build.
@@ -747,7 +751,7 @@ For a project cloned from Git, the first-time steps are: `composer install`, cop
 
 ## 15. Testing
 
-Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 84 tests.
+Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 91 tests.
 
 ### Feature tests (HTTP level)
 
