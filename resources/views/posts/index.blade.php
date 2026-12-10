@@ -1,15 +1,18 @@
 @extends('layouts.app')
 
-@section('title', 'Posts')
+@section('title', 'Blog')
 
 @section('content')
-    <h1>Posts</h1>
+    <h1>Blog</h1>
+    <p class="lead">Notes on what I build and learn.</p>
 
-    @forelse ($posts as $post)
-        @include('partials.post-card', ['post' => $post])
-    @empty
+    @include('partials.search-form', ['query' => ''])
+
+    @if ($posts->isEmpty())
         <p class="muted">No posts yet.</p>
-    @endforelse
+    @else
+        @include('partials.post-list', ['posts' => $posts])
+    @endif
 
     {{ $posts->links('partials.pagination') }}
 @endsection
