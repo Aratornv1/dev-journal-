@@ -20,9 +20,8 @@
         <input id="excerpt" name="excerpt" type="text" maxlength="300" value="{{ old('excerpt', $post->excerpt) }}">
     </div>
     <div class="field">
-        <label for="body">Body</label>
+        <label for="body">Body (plain text)</label>
         <textarea id="body" name="body" required>{{ old('body', $post->body) }}</textarea>
-        <span class="hint">Markdown is supported: ## for a heading, **bold**, [link](https://example.com).</span>
     </div>
     <div class="field">
         <label for="published_at">Publication date</label>

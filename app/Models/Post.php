@@ -9,8 +9,6 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\HtmlString;
-use Illuminate\Support\Str;
 
 #[Fillable(['title', 'slug', 'excerpt', 'body', 'published_at'])]
 class Post extends Model
@@ -83,62 +81,5 @@ class Post extends Model
     public function localPublishedAt(): ?CarbonInterface
     {
         return $this->published_at?->copy()->timezone(config('journal.display_timezone'));
-    }
-
-    /**
-     * Reading time in whole minutes, at 200 words per minute.
-     */
-    public function readingMinutes(): int
-    {
-        $words = (int) preg_match_all('/\S+/u', $this->body);
-
-        return max(1, (int) ceil($words / 200));
-    }
-
-    /**
-     * Rule P-7: the body is Markdown. Raw HTML is shown as text and unsafe links are removed.
-     */
-    public function bodyHtml(): HtmlString
-    {
-        return new HtmlString(Str::markdown($this->body, [
-            'html_input' => 'escape',
-            'allow_unsafe_links' => false,
-            // A single line break in the text stays a line break on the page.
-            'renderer' => ['soft_break' => "<br />\n"],
-        ]));
-    }
-
-    /**
-     * The published post right before this one, or null for the oldest.
-     */
-    public function previousPublished(): ?self
-    {
-        return $this->publishedNeighbour('<', 'desc');
-    }
-
-    /**
-     * The published post right after this one, or null for the newest.
-     */
-    public function nextPublished(): ?self
-    {
-        return $this->publishedNeighbour('>', 'asc');
-    }
-
-    /**
-     * Posts are compared by date, and by ID when two share the same date.
-     */
-    private function publishedNeighbour(string $operator, string $direction): ?self
-    {
-        // Inside the model, self::published() would call the scope method itself, so start from query().
-        return self::query()
-            ->published()
-            ->where(fn (Builder $query) => $query
-                ->where('published_at', $operator, $this->published_at)
-                ->orWhere(fn (Builder $query) => $query
-                    ->where('published_at', $this->published_at)
-                    ->where('id', $operator, $this->id)))
-            ->orderBy('published_at', $direction)
-            ->orderBy('id', $direction)
-            ->first();
     }
 }

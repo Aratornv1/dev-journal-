@@ -21,10 +21,6 @@ class PostController extends Controller
         // Drafts and scheduled posts give 404, so their existence is not revealed (rule P-4).
         $post = Post::published()->where('slug', $slug)->firstOrFail();
 
-        return view('posts.show', [
-            'post' => $post,
-            'previous' => $post->previousPublished(),
-            'next' => $post->nextPublished(),
-        ]);
+        return view('posts.show', ['post' => $post]);
     }
 }

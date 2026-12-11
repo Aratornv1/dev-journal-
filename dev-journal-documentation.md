@@ -42,8 +42,8 @@ Dev Journal is a personal website built with Laravel. It combines a blog and a p
 | Public portfolio: project list | Tags and categories (planned for later) |
 | Private admin area for posts and projects | Image uploads |
 | Login and logout for one administrator | Public registration |
-| Draft and scheduled posts | Full-text search (only titles are searched) |
-| Automated tests for the main flows | |
+| Draft and scheduled posts | Search |
+| Automated tests for the main flows | Markdown rendering (plain text in version 1) |
 
 ### Glossary
 
@@ -118,7 +118,7 @@ All code, comments, messages, tests, commit messages, and documentation are writ
 | P-4 | Visitors can open only published posts. A draft or scheduled post gives `404 Not Found`, so its existence is not revealed. |
 | P-5 | The admin can see and open every post in the admin area. |
 | P-6 | Posts are ordered by `published_at`, newest first. |
-| P-7 | The post body is Markdown. Raw HTML in it is shown as text, and unsafe links are removed (see [section 9](#9-views)). |
+| P-7 | The post body is plain text in version 1. It is escaped on output (see [section 9](#9-views)). |
 
 ### Post lifecycle
 
@@ -396,12 +396,10 @@ All routes are in `routes/web.php`.
 
 | Method | Path | Handler | Description |
 |---|---|---|---|
-| GET | `/` | `HomeController` | Intro, the three latest posts, and two featured projects |
+| GET | `/` | `HomeController` | Latest posts and a short intro |
 | GET | `/posts` | `PostController@index` | Paginated list of published posts |
 | GET | `/posts/{slug}` | `PostController@show` | One published post. The slug is looked up inside `Post::published()`, so anything else gives 404 |
 | GET | `/projects` | `ProjectController@index` | The portfolio |
-| GET | `/search` | `SearchController` | Published posts whose title contains `q` |
-| GET | `/about` | view `about` | Static page about the author |
 
 ### Authentication routes
 
@@ -470,9 +468,9 @@ Use this command after every change to `routes/web.php`. Other options in the do
 
 | Controller | Method | Work |
 |---|---|---|
-| `HomeController` | `__invoke` | Load the three latest published posts and the first two projects, return the home view |
+| `HomeController` | `__invoke` | Load the latest published posts, return the home view |
 | `PostController` | `index` | Load published posts, newest first, in pages. Return the list view |
-| `PostController` | `show` | Return the post view for a published post, with links to the previous and next published posts, otherwise `404` |
+| `PostController` | `show` | Return the post view for a published post, otherwise `404` |
 | `ProjectController` | `index` | Load all projects in the display order |
 
 Example of a thin controller method. `published()` is the model scope from the previous section:
@@ -537,12 +535,10 @@ If the slug field is empty, the request generates it from the title with `Str::s
 | View | Purpose |
 |---|---|
 | `layouts/app` | Shared page frame: head, navigation, footer, slot for the content |
-| `home` | Intro, latest posts, featured projects, "What I'm learning now" |
-| `posts/index` | Search form and posts grouped by year, with pagination |
-| `posts/show` | One post with its reading time and links to its neighbours |
+| `home` | Intro and the latest posts |
+| `posts/index` | Post list with pagination |
+| `posts/show` | One post |
 | `projects/index` | Project cards |
-| `about` | About the author |
-| `search` | Search results |
 | `auth/login` | Login form |
 | `admin/dashboard` | Counts and shortcuts |
 | `admin/posts/*` | List and forms for posts |
@@ -555,17 +551,17 @@ The layout uses Blade layout inheritance (`@extends`, `@section`, `@yield`). Sty
 Blade's `{{ }}` escapes the value before output. This protects against cross-site scripting (XSS). Rules:
 
 - Always print user-controlled data with `{{ }}`: titles, excerpts, bodies, project text, and URLs.
-- The body is Markdown. It is rendered only by `Post::bodyHtml()`, which uses `Str::markdown` with raw HTML escaped and unsafe links (such as `javascript:`) disallowed.
-- Do not use the unescaped output syntax of Blade for content that an administrator can type.
+- In version 1, the body is plain text. To keep line breaks, escape first and then convert line breaks. Never print the body unescaped.
+- Do not use the unescaped output syntax of Blade for content that an administrator can type. If Markdown is added later, render it through a library that sanitizes the HTML, and document the choice.
 - A URL printed in a link attribute must be checked as `http` or `https` when it is saved, because escaping does not make a `javascript:` link safe.
 
 ```blade
 <h1>{{ $post->title }}</h1>
 
-<div>{{ $post->bodyHtml() }}</div>
+<div>{!! nl2br(e($post->body)) !!}</div>
 ```
 
-The first line is the standard pattern from the guide. In the second line, `bodyHtml()` returns an `HtmlString`, so Blade prints the HTML as it is. This is safe because the Markdown converter escapes raw HTML first. Tests check that `<b>bold</b>` in a body is shown as text and that a `javascript:` link is removed.
+The first line is the standard pattern from the guide. The second line is the only place where unescaped output is used, and it is safe because `e()` escapes the text first. A test posts `<b>bold</b>` in a body and checks that it is shown as text. A pure CSS alternative is `white-space: pre-line` on an escaped element.
 
 ### Forms
 
@@ -663,11 +659,8 @@ Before the first public deploy, go through this table again and tick each row ag
 | `ADMIN_EMAIL` | `admin@example.com` | Email for the seeded account |
 | `ADMIN_PASSWORD` | (empty in the example file) | Password for the seeded account |
 | `JOURNAL_DISPLAY_TIMEZONE` | `Europe/Kyiv` | Time zone of the admin date field and of the dates on public pages |
-| `JOURNAL_AUTHOR_NAME` | (empty) | Author name on the home and About pages |
-| `JOURNAL_CONTACT_EMAIL` | (empty) | Contact email on the About page and in the footer |
-| `JOURNAL_GITHUB_URL` | (empty) | GitHub link on the About page and in the footer |
 
-The `ADMIN_*` and `JOURNAL_*` variables are specific to this project. They are read through `config/journal.php`, not directly with `env()` in application code.
+The `ADMIN_*` variables and `JOURNAL_DISPLAY_TIMEZONE` are specific to this project. They are read through `config/journal.php`, not directly with `env()` in application code.
 
 The seeder refuses to create the admin when `ADMIN_PASSWORD` is empty, and it prints an error that explains why.
 
@@ -681,8 +674,6 @@ The seeder refuses to create the admin when `ADMIN_PASSWORD` is empty, and it pr
 | `admin.name` | `ADMIN_NAME`, default `Admin` | Name of the seeded account |
 | `admin.email` | `ADMIN_EMAIL`, default `admin@example.com` | Email of the seeded account |
 | `admin.password` | `ADMIN_PASSWORD`, no default | Password of the seeded account; used only by `AdminSeeder` |
-| `author.*` | `JOURNAL_AUTHOR_NAME`, `JOURNAL_CONTACT_EMAIL`, `JOURNAL_GITHUB_URL` | Shown on public pages; empty values are hidden |
-| `learning_now` | Fixed value | Text of the "What I'm learning now" block |
 | `posts_per_page` | Fixed value | Number of posts on one page of the public list (10) |
 | `admin_posts_per_page` | Fixed value | Number of posts on one page of the admin list (20) |
 
@@ -747,7 +738,7 @@ For a project cloned from Git, the first-time steps are: `composer install`, cop
 
 ## 15. Testing
 
-Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 77 tests.
+Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 54 tests.
 
 ### Feature tests (HTTP level)
 
@@ -778,7 +769,7 @@ The table above is a sample. The suite also checks the following:
 | Authentication | Logged-in admin is sent away from `/login`; sixth login attempt is rate limited; unknown email gives the same error as a wrong password; logout invalidates the session; there is no public registration route; every admin route has the `auth` middleware |
 | Admin posts | Slug is generated from the title when empty; slug with uppercase letters or underscores is rejected; changing a slug keeps the admin URL valid; a date typed in the display time zone is stored in UTC and shown again in that zone; the admin sees drafts and scheduled posts |
 | Admin projects | Sort order defaults to 0; non-`http`/`https` URLs are rejected; negative sort order is rejected |
-| Public site | The home page shows three posts and two projects; projects are ordered by sort order; the blog is grouped by year; previous and next links skip unpublished posts; Markdown is rendered, raw HTML is escaped, unsafe links are removed; the About page hides empty contact details |
+| Public site | The home page lists the latest posts; projects are ordered by sort order; the post body is escaped and keeps line breaks |
 | Seeders | The admin is not created when the password is empty; demo content is skipped in production |
 
 ### Unit tests
@@ -880,8 +871,8 @@ Rules for public writing:
 ## 20. Known limitations
 
 - One administrator only. There is no password reset and no email.
-- No image uploads, tags, or comments.
-- Search looks only at post titles.
+- No image uploads, tags, comments, or search.
+- The post body is plain text.
 - Scheduled posts appear by time comparison on each request. There is no notification when they go live.
 - The database may be SQLite, which is suitable for development and a small site but is a deliberate choice to review before production.
 
