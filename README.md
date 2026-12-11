@@ -25,11 +25,8 @@ You only need Docker. `docker-compose.yml` starts everything the site uses:
 
 | Service     | What it does                       |
 |-------------|------------------------------------|
-| `web`       | nginx, serves the site             |
-| `app`       | PHP-FPM, runs the code             |
+| `app`       | runs the site with PHP             |
 | `db`        | PostgreSQL                         |
-| `redis`     | cache, sessions and queues         |
-| `queue`     | runs background jobs               |
 | `scheduler` | runs scheduled tasks               |
 
 1. Copy `.env.example` to `.env` and choose a `DB_PASSWORD`.
