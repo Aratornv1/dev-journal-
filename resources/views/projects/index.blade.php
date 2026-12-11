@@ -14,8 +14,11 @@
         <div class="project-grid">
             @foreach ($projects as $project)
                 <article class="card">
-                    <h2><a href="{{ route('projects.show', $project->slug) }}">{{ $project->title }}</a></h2>
+                    <h2>{{ $project->title }}</h2>
                     <p>{{ $project->summary }}</p>
+                    @if ($project->description)
+                        <p class="muted">{{ $project->description }}</p>
+                    @endif
                     @include('partials.project-links', ['project' => $project])
                 </article>
             @endforeach

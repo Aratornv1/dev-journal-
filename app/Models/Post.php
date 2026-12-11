@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Support\Markdown;
 use Carbon\CarbonInterface;
 use Database\Factories\PostFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +10,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
+use Tempest\Highlight\CommonMark\HighlightExtension;
 
 #[Fillable(['title', 'slug', 'excerpt', 'body', 'published_at'])]
 class Post extends Model
@@ -97,10 +98,16 @@ class Post extends Model
 
     /**
      * Rule P-7: the body is Markdown. Raw HTML is shown as text and unsafe links are removed.
+     * Code blocks get syntax highlighting on the server; the colours are in public/css/site.css.
      */
     public function bodyHtml(): HtmlString
     {
-        return Markdown::toHtml($this->body);
+        return new HtmlString(Str::markdown($this->body, [
+            'html_input' => 'escape',
+            'allow_unsafe_links' => false,
+            // A single line break in the text stays a line break on the page.
+            'renderer' => ['soft_break' => "<br />\n"],
+        ], [new HighlightExtension]));
     }
 
     /**

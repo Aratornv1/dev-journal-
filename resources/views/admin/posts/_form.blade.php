@@ -21,9 +21,8 @@
     </div>
     <div class="field">
         <label for="body">Body</label>
-        @include('admin.partials.code-toolbar', ['target' => 'body'])
         <textarea id="body" name="body" required>{{ old('body', $post->body) }}</textarea>
-        <span class="hint">Markdown is supported: ## for a heading, **bold**, [link](https://example.com). To add code, choose its language, click "Insert code block" and paste the code between the ``` lines.</span>
+        <span class="hint">Markdown is supported: ## for a heading, **bold**, [link](https://example.com). For a code block, put ```php (or js, bash, sql…) on its own line, then the code, then ``` on its own line.</span>
     </div>
     <div class="field">
         <label for="published_at">Publication date</label>
@@ -35,5 +34,3 @@
     <button class="btn" type="submit">Save</button>
     <a href="{{ route('admin.posts.index') }}">Cancel</a>
 </form>
-
-<script src="{{ asset('js/admin-editor.js') }}"></script>

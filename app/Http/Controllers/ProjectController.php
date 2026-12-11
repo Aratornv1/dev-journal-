@@ -11,9 +11,4 @@ class ProjectController extends Controller
     {
         return view('projects.index', ['projects' => Project::ordered()->get()]);
     }
-
-    public function show(string $slug): View
-    {
-        return view('projects.show', ['project' => Project::where('slug', $slug)->firstOrFail()]);
-    }
 }
