@@ -16,4 +16,10 @@ if ! php artisan test; then
     exit 1
 fi
 
+echo "pre-push: running static analysis (PHPStan)..."
+if ! php vendor/bin/phpstan analyse --memory-limit=1G --no-progress; then
+    echo "pre-push: push blocked, PHPStan found problems." >&2
+    exit 1
+fi
+
 echo "pre-push: all checks passed."
