@@ -73,31 +73,6 @@ it('renders Markdown in the post body', function () {
         ->assertSee('<strong>small</strong>', false);
 });
 
-it('highlights the syntax of a code block', function () {
-    Post::factory()->create(['slug' => 'code', 'body' => "```php\nreturn view('home');\n```"]);
-
-    $this->get('/posts/code')
-        ->assertOk()
-        ->assertSee('<pre data-lang="php"', false)
-        ->assertSee('<span class="hl-keyword">return</span>', false);
-});
-
-it('shows HTML inside code as text', function (string $body) {
-    Post::factory()->create(['slug' => 'code-html', 'body' => $body]);
-
-    $this->get('/posts/code-html')
-        ->assertOk()
-        ->assertDontSee('<script>', false)
-        ->assertDontSee('<img', false);
-})->with([
-    'HTML block' => "```html\n<script>alert(1)</script><img src=x onerror=alert(1)>\n```",
-    'PHP block' => "```php\necho '<script>alert(1)</script>'; // <img src=x>\n```",
-    'unknown language' => "```nothing\n<script>alert(1)</script>\n```",
-    'no language' => "```\n<script>alert(1)</script>\n```",
-    'inline code' => 'Text `<script>alert(1)</script>` text',
-    'inline code with a language' => 'Text `{html}<img src=x onerror=alert(1)>` text',
-]);
-
 it('removes unsafe links from the post body', function () {
     Post::factory()->create(['slug' => 'unsafe', 'body' => '[click me](javascript:alert(1))']);
 

@@ -7,7 +7,7 @@ The full specification is in [dev-journal-documentation.md](dev-journal-document
 ## Features
 
 - Public blog with posts grouped by year, title search, reading time and previous/next links. Drafts and scheduled posts are hidden and return `404`.
-- Posts are written in Markdown, with syntax highlighting for code blocks.
+- Posts are written in Markdown.
 - Home, portfolio and About pages. Set `JOURNAL_AUTHOR_NAME`, `JOURNAL_CONTACT_EMAIL` and `JOURNAL_GITHUB_URL` in `.env` to show your details.
 - Private admin area for posts and projects, protected by login (one administrator, no registration).
 - Draft, scheduled and published posts. The state is calculated from `published_at`.

@@ -555,7 +555,7 @@ The layout uses Blade layout inheritance (`@extends`, `@section`, `@yield`). Sty
 Blade's `{{ }}` escapes the value before output. This protects against cross-site scripting (XSS). Rules:
 
 - Always print user-controlled data with `{{ }}`: titles, excerpts, bodies, project text, and URLs.
-- The body is Markdown. It is rendered only by `Post::bodyHtml()`, which uses `Str::markdown` with raw HTML escaped and unsafe links (such as `javascript:`) disallowed. Fenced code blocks are highlighted on the server by `tempest/highlight`, which also escapes the code.
+- The body is Markdown. It is rendered only by `Post::bodyHtml()`, which uses `Str::markdown` with raw HTML escaped and unsafe links (such as `javascript:`) disallowed.
 - Do not use the unescaped output syntax of Blade for content that an administrator can type.
 - A URL printed in a link attribute must be checked as `http` or `https` when it is saved, because escaping does not make a `javascript:` link safe.
 
@@ -747,7 +747,7 @@ For a project cloned from Git, the first-time steps are: `composer install`, cop
 
 ## 15. Testing
 
-Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 84 tests.
+Tests use Pest and run with `php artisan test`. Every feature test starts from an empty in-memory SQLite database (`RefreshDatabase`). The suite has 77 tests.
 
 ### Feature tests (HTTP level)
 
@@ -778,7 +778,7 @@ The table above is a sample. The suite also checks the following:
 | Authentication | Logged-in admin is sent away from `/login`; sixth login attempt is rate limited; unknown email gives the same error as a wrong password; logout invalidates the session; there is no public registration route; every admin route has the `auth` middleware |
 | Admin posts | Slug is generated from the title when empty; slug with uppercase letters or underscores is rejected; changing a slug keeps the admin URL valid; a date typed in the display time zone is stored in UTC and shown again in that zone; the admin sees drafts and scheduled posts |
 | Admin projects | Sort order defaults to 0; non-`http`/`https` URLs are rejected; negative sort order is rejected |
-| Public site | The home page shows three posts and two projects; projects are ordered by sort order; the blog is grouped by year; previous and next links skip unpublished posts; Markdown is rendered, code blocks are highlighted, raw HTML is escaped (also inside code), unsafe links are removed; the About page hides empty contact details |
+| Public site | The home page shows three posts and two projects; projects are ordered by sort order; the blog is grouped by year; previous and next links skip unpublished posts; Markdown is rendered, raw HTML is escaped, unsafe links are removed; the About page hides empty contact details |
 | Seeders | The admin is not created when the password is empty; demo content is skipped in production |
 
 ### Unit tests
