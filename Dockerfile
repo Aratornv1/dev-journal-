@@ -3,7 +3,8 @@ FROM php:8.5-cli
 
 # Composer needs these to download and unpack packages
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip git \
+    && apt-get install -y --no-install-recommends unzip git libpq-dev \
+    && docker-php-ext-install pdo_pgsql \
     && rm -rf /var/lib/apt/lists/*
 
 # Take Composer from its official image
@@ -22,4 +23,4 @@ RUN composer dump-autoload
 EXPOSE 8000
 
 # Create the database file, build the tables, start the server
-CMD ["sh", "-c", "touch database/database.sqlite && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000"]
+CMD ["sh", "-c", "touch database/database.sqlite && php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=8000 --no-reload"]

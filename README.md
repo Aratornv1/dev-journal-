@@ -45,6 +45,20 @@ You only need Docker; PHP and Composer are inside the image.
 
 Open `http://localhost:8000`. Stop the site with `Ctrl+C`. This image runs the built-in PHP server and is meant for development, not for production.
 
+## Run with PostgreSQL
+
+Docker Compose starts the site together with a PostgreSQL database.
+
+1. Copy `.env.example` to `.env`, fill in `APP_KEY` (see above) and choose a `DB_PASSWORD`.
+
+2. Start both:
+
+   ```shell
+   docker compose up --build
+   ```
+
+Open `http://localhost:8000`. The tables are created on start. Stop with `Ctrl+C`; the data stays in a Docker volume for the next run.
+
 ## Tests
 
 ```shell
@@ -57,9 +71,17 @@ php artisan test
 vendor/bin/pint
 ```
 
+## Static analysis
+
+PHPStan with Larastan checks the code in `app` at level 10, the strictest one:
+
+```shell
+vendor/bin/phpstan analyse
+```
+
 ## Pre-push hook
 
-A Git hook runs Pint and the tests before every push and stops the push if either fails. Enable it once after cloning:
+A Git hook runs Pint, the tests and PHPStan before every push and stops the push if one of them fails. Enable it once after cloning:
 
 ```shell
 git config core.hooksPath .githooks
@@ -77,4 +99,4 @@ Work goes through three branches: `dev` → `stage` → `main`.
 | `stage` | `dev` only                 |
 | `main`  | `stage` or `hotfix/*`      |
 
-GitHub Actions runs three checks on every pull request: `Pint` (code style), `Tests` (every test must pass) and `Source branch` (the table above).
+GitHub Actions runs four checks on every pull request: `Pint` (code style), `Tests` (every test must pass), `PHPStan` (static analysis) and `Source branch` (the table above).
