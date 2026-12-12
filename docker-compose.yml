@@ -1,0 +1,65 @@
+# Everything the site needs for local development: docker compose up --build
+
+# Settings shared by the containers that run PHP
+x-php: &php
+  image: dev-journal-app
+  volumes:
+    # The project folder, so code changes appear without rebuilding the image
+    - .:/app
+    # The containers keep their own packages instead of the ones on your computer
+    - vendor:/app/vendor
+  environment:
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_PORT: 5432
+    DB_DATABASE: dev_journal
+    DB_USERNAME: dev_journal
+    DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+
+services:
+  app:
+    <<: *php
+    build: .
+    ports:
+      - "8000:8000"
+    # Install first, so the packages follow composer.lock after it changes
+    command: sh -c "composer install --no-interaction && php artisan migrate --force && exec php artisan serve --host=0.0.0.0 --port=8000 --no-reload"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      # Healthy once the server accepts connections, which is after the install and the migrations
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) ? 0 : 1);"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+
+  # Runs the scheduled tasks from routes/console.php
+  scheduler:
+    <<: *php
+    pull_policy: never
+    command: php artisan schedule:work
+    depends_on:
+      app:
+        condition: service_healthy
+
+  db:
+    image: postgres:18
+    # Open to this computer only. 54320 does not clash with a locally installed PostgreSQL.
+    ports:
+      - "127.0.0.1:54320:5432"
+    environment:
+      POSTGRES_DB: dev_journal
+      POSTGRES_USER: dev_journal
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dev_journal -d dev_journal"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:
+  vendor:

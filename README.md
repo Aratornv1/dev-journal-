@@ -21,49 +21,52 @@ The site is available at `http://localhost:8000`.
 
 ## Run with Docker
 
-You only need Docker; PHP and Composer are inside the image.
+You only need Docker. `docker-compose.yml` starts everything the site uses:
 
-1. Copy `.env.example` to `.env`.
+| Service     | What it does                       |
+|-------------|------------------------------------|
+| `app`       | runs the site with PHP             |
+| `db`        | PostgreSQL                         |
+| `scheduler` | runs scheduled tasks               |
 
-2. Build the image:
+1. Copy `.env.example` to `.env` and choose a `DB_PASSWORD`.
 
-   ```shell
-   docker build -t dev-journal .
-   ```
-
-3. Generate a key and paste it after `APP_KEY=` in `.env`:
-
-   ```shell
-   docker run --rm dev-journal php artisan key:generate --show
-   ```
-
-4. Start the site:
+2. The first time only, build the image and create the application key:
 
    ```shell
-   docker run --rm -p 8000:8000 -v "${PWD}/.env:/app/.env" dev-journal
+   docker compose build
+   docker compose run --rm --no-deps app php artisan key:generate
    ```
 
-Open `http://localhost:8000`. Stop the site with `Ctrl+C`. This image runs the built-in PHP server and is meant for development, not for production.
-
-## Run with PostgreSQL
-
-Docker Compose starts the site together with a PostgreSQL database.
-
-1. Copy `.env.example` to `.env`, fill in `APP_KEY` (see above) and choose a `DB_PASSWORD`.
-
-2. Start both:
+3. Start the site:
 
    ```shell
-   docker compose up --build
+   docker compose up
    ```
 
-Open `http://localhost:8000`. The tables are created on start. Stop with `Ctrl+C`; the data stays in a Docker volume for the next run.
+Open `http://localhost:8000`. The tables are created on start. Code changes appear without rebuilding; after changing the `Dockerfile`, use `docker compose up --build`. Stop with `Ctrl+C`; the data stays in Docker volumes for the next run.
+
+This setup is meant for development, not for production.
+
+### Look into the database
+
+Connect from your computer, for example from PhpStorm:
+
+| Setting  | Value                        |
+|----------|------------------------------|
+| Host     | `127.0.0.1`                  |
+| Port     | `54320`                      |
+| Database | `dev_journal`                |
+| User     | `dev_journal`                |
+| Password | `DB_PASSWORD` from `.env`    |
 
 ## Tests
 
 ```shell
 php artisan test
 ```
+
+Run the tests on your computer, not inside the container: the container's database settings would take over the test settings.
 
 ## Code style
 
