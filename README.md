@@ -23,11 +23,14 @@ The site is available at `http://localhost:8000`.
 
 You only need Docker. `docker-compose.yml` starts everything the site uses:
 
-| Service     | What it does                       |
-|-------------|------------------------------------|
-| `app`       | runs the site with PHP             |
-| `db`        | PostgreSQL                         |
-| `scheduler` | runs scheduled tasks               |
+| Service     | What it does                                              |
+|-------------|-----------------------------------------------------------|
+| `web`       | nginx: receives the requests and serves the static files  |
+| `app`       | PHP-FPM: runs the application code                        |
+| `db`        | PostgreSQL                                                |
+| `scheduler` | runs scheduled tasks                                      |
+
+nginx passes every PHP request to PHP-FPM, so the site does not use `php artisan serve`. The nginx settings are in `docker/nginx.conf`.
 
 1. Copy `.env.example` to `.env` and choose a `DB_PASSWORD`.
 
@@ -44,7 +47,7 @@ You only need Docker. `docker-compose.yml` starts everything the site uses:
    docker compose up
    ```
 
-Open `http://localhost:8000`. The tables are created on start. Code changes appear without rebuilding; after changing the `Dockerfile`, use `docker compose up --build`. Stop with `Ctrl+C`; the data stays in Docker volumes for the next run.
+Open `http://localhost:8000`. The tables are created on start. Code changes appear without rebuilding; after changing the `Dockerfile` or `docker/nginx.conf`, use `docker compose up --build`. Stop with `Ctrl+C`; the data stays in Docker volumes for the next run.
 
 This setup is meant for development, not for production.
 
