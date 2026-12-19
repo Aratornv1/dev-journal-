@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'site/Home')->name('home');
+Route::inertia('articles', 'site/Articles');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
