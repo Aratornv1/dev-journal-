@@ -1,6 +1,6 @@
 # Dev Journal
 
-A personal website built with Laravel 13, Vue 3 and Inertia, based on the official Vue starter kit.
+A personal website built with Laravel 13, Vue 3 and Inertia, based on the official Vue starter kit. The public pages and the admin pages are a static design preview for now.
 
 ## Requirements
 
