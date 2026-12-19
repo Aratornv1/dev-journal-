@@ -55,12 +55,12 @@ jobs:
         with:
           node-version: '24'
 
-      # The pages need the Vite manifest, so the frontend is built before the tests
+      # The tests need the Vite manifest, and the type check needs the files the build generates
       - name: Build the frontend
         run: |
           npm ci
-          npm run types:check
           npm run build
+          npm run types:check
 
       - name: Run tests
         run: php artisan test
