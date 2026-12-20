@@ -1,11 +1,12 @@
 # Dev Journal
 
-A personal website built with Laravel 13. The project is at its starting point: a fresh Laravel application with the Git workflow already set up.
+A personal website built with Laravel 13, Vue 3 and Inertia, based on the official Vue starter kit.
 
 ## Requirements
 
 - PHP 8.5 or newer
 - Composer 2
+- Node.js 24 or newer
 
 ## Setup
 
@@ -14,6 +15,8 @@ composer install
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
+npm install
+npm run build
 php artisan serve
 ```
 
@@ -21,7 +24,7 @@ The site is available at `http://localhost:8000`.
 
 ## Run with Docker
 
-You only need Docker. `docker-compose.yml` starts everything the site uses:
+The containers run PHP, nginx and PostgreSQL. The frontend is not built in Docker yet, so run `composer install`, `npm install` and `npm run build` on your computer first, and repeat `npm run build` after changing files in `resources`. `docker-compose.yml` starts everything else:
 
 | Service     | What it does                                              |
 |-------------|-----------------------------------------------------------|
