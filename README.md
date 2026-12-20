@@ -24,7 +24,7 @@ The site is available at `http://localhost:8000`.
 
 ## Run with Docker
 
-The containers run PHP, nginx and PostgreSQL. The frontend is not built in Docker yet, so run `composer install`, `npm install` and `npm run build` on your computer first, and repeat `npm run build` after changing files in `resources`. `docker-compose.yml` starts everything else:
+You only need Docker: the PHP packages are installed and the frontend is built inside the containers. `docker-compose.yml` starts everything the site uses:
 
 | Service     | What it does                                              |
 |-------------|-----------------------------------------------------------|
@@ -51,6 +51,14 @@ nginx passes every PHP request to PHP-FPM, so the site does not use `php artisan
    ```
 
 Open `http://localhost:8000`. The tables are created on start. Code changes appear without rebuilding; after changing the `Dockerfile` or `docker/nginx.conf`, use `docker compose up --build`. Stop with `Ctrl+C`; the data stays in Docker volumes for the next run.
+
+The first start takes a few minutes, because the packages are installed and the frontend is built.
+
+The frontend is built once on start. To see changes in `resources` immediately, also run the Vite dev server:
+
+```shell
+docker compose --profile dev up
+```
 
 This setup is meant for development, not for production.
 
