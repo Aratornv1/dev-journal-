@@ -5,7 +5,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(:is(.site-theme *)));
 
 @theme inline {
     --font-sans:
@@ -161,4 +161,17 @@
     --border: #e4e1d8;
     --input: #e4e1d8;
     --ring: #2f5d50;
+}
+
+.site-theme :is(button:not(:disabled), select, [role='tab'], [role='switch']) {
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-theme,
+    .site-theme * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

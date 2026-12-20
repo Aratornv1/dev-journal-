@@ -7,6 +7,7 @@ Route::inertia('/', 'site/Home')->name('home');
 Route::inertia('articles', 'site/Articles');
 Route::inertia('articles/demo', 'site/Article');
 Route::inertia('about', 'site/About');
+Route::inertia('design-book', 'design-book/Index')->middleware('can:view-design-book');
 
 Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [ArticleController::class, 'index'])->name('articles.index');
