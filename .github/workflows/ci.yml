@@ -70,3 +70,27 @@ jobs:
 
       - name: Run static analysis
         run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+  # Ticks "CI is green" in the pull request description when every job above passed, and unticks it after a failure
+  ci-checkbox:
+    name: CI checkbox
+    needs: [pint, tests, phpstan]
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Update the checkbox
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          FAILED: ${{ contains(needs.*.result, 'failure') }}
+          CANCELLED: ${{ contains(needs.*.result, 'cancelled') }}
+        run: |
+          # A cancelled run is replaced by a newer one, which decides
+          if [ "$CANCELLED" = "true" ]; then exit 0; fi
+          if [ "$FAILED" = "true" ]; then state=untick; else state=tick; fi
+          bash .github/scripts/ci-checkbox.sh "$PR" "$state"
