@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -34,6 +35,12 @@ test('guests are sent to the login page', function () {
 
 test('a user without admin rights gets 403', function () {
     $this->actingAs(User::factory()->create())->get('/admin')->assertForbidden();
+});
+
+test('reading time counts Cyrillic words', function () {
+    $article = Article::factory()->make(['body' => str_repeat('слово ', 401)]);
+
+    expect($article->readingMinutes())->toBe(3);
 });
 
 test('the command gives admin rights to a registered user', function () {
