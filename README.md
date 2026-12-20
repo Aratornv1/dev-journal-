@@ -88,7 +88,10 @@ Connect from your computer, for example from PhpStorm:
 
 ```shell
 php artisan test
+npm test
 ```
+
+`npm test` runs the frontend tests in `resources/js/tests` with Vitest and Vue Test Utils.
 
 Run the tests on your computer, not inside the container: the container's database settings would take over the test settings.
 
