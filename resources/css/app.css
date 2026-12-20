@@ -5,7 +5,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(:is(.site-theme *)));
 
 @theme inline {
     --font-sans:
@@ -139,5 +139,39 @@
 
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+/* Dev Journal palette from the Figma design; the design has a light theme only */
+.site-theme {
+    color-scheme: light;
+    --background: #faf9f6;
+    --foreground: #1c1b19;
+    --card: #ffffff;
+    --card-foreground: #1c1b19;
+    --primary: #2f5d50;
+    --primary-foreground: #ffffff;
+    --secondary: #e3eee9;
+    --secondary-foreground: #1c1b19;
+    --muted: #f2f1ec;
+    --muted-foreground: #6b675f;
+    --accent: #e3eee9;
+    --accent-foreground: #2f5d50;
+    --destructive: #b4432f;
+    --border: #e4e1d8;
+    --input: #e4e1d8;
+    --ring: #2f5d50;
+}
+
+.site-theme :is(button:not(:disabled), select, [role='tab'], [role='switch']) {
+    cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-theme,
+    .site-theme * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
     }
 }

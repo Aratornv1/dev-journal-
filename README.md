@@ -1,6 +1,6 @@
 # Dev Journal
 
-A personal website built with Laravel 13, Vue 3 and Inertia, based on the official Vue starter kit.
+A personal website built with Laravel 13, Vue 3 and Inertia, based on the official Vue starter kit. The public pages and the admin pages are a static design preview for now.
 
 ## Requirements
 
@@ -22,9 +22,19 @@ php artisan serve
 
 The site is available at `http://localhost:8000`.
 
+## Admin pages
+
+The admin pages at `/admin` manage the articles. Register on the site, then give your account access:
+
+```shell
+php artisan app:make-admin you@example.com
+```
+
+For local development `php artisan db:seed` creates a test admin and sample articles.
+
 ## Run with Docker
 
-The containers run PHP, nginx and PostgreSQL. The frontend is not built in Docker yet, so run `composer install`, `npm install` and `npm run build` on your computer first, and repeat `npm run build` after changing files in `resources`. `docker-compose.yml` starts everything else:
+You only need Docker: the PHP packages are installed and the frontend is built inside the containers. `docker-compose.yml` starts everything the site uses:
 
 | Service     | What it does                                              |
 |-------------|-----------------------------------------------------------|
@@ -51,6 +61,14 @@ nginx passes every PHP request to PHP-FPM, so the site does not use `php artisan
    ```
 
 Open `http://localhost:8000`. The tables are created on start. Code changes appear without rebuilding; after changing the `Dockerfile` or `docker/nginx.conf`, use `docker compose up --build`. Stop with `Ctrl+C`; the data stays in Docker volumes for the next run.
+
+The first start takes a few minutes, because the packages are installed and the frontend is built.
+
+The frontend is built once on start. To see changes in `resources` immediately, also run the Vite dev server:
+
+```shell
+docker compose --profile dev up
+```
 
 This setup is meant for development, not for production.
 

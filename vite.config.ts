@@ -6,6 +6,9 @@ import laravel from 'laravel-vite-plugin';
 import { bunny } from 'laravel-vite-plugin/fonts';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
+// Set by the vite service in docker-compose.yml
+const inDocker = process.env.VITE_DOCKER === '1';
+
 export default defineConfig({
     plugins: lazyPlugins(() => [
         laravel({
@@ -32,7 +35,18 @@ export default defineConfig({
         }),
     ]),
     server: {
+        // Listen outside the container, while the browser still connects to localhost
+        ...(inDocker
+            ? {
+                  host: '0.0.0.0',
+                  port: 5173,
+                  strictPort: true,
+                  hmr: { host: 'localhost' },
+              }
+            : {}),
         watch: {
+            // File change events do not reach the container from a Windows folder
+            usePolling: inDocker,
             ignored: [
                 '**/.agents/**',
                 '**/.claude/**',
