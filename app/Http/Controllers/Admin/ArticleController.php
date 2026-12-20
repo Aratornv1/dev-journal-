@@ -25,7 +25,9 @@ class ArticleController extends Controller
         $filter = $request->string('status')->value();
         $query = Article::query()->latest('id');
 
-        if (ArticleStatus::tryFrom($filter) !== null) {
+        if ($filter === 'deleted') {
+            $query->onlyTrashed();
+        } elseif (ArticleStatus::tryFrom($filter) !== null) {
             $query->where('status', $filter);
         } else {
             $filter = 'all';
@@ -34,7 +36,7 @@ class ArticleController extends Controller
         $articles = $query->paginate(self::PER_PAGE)->withQueryString()->through(fn (Article $article): array => [
             'id' => $article->id,
             'name' => $article->name,
-            'status' => $article->status->value,
+            'status' => $article->trashed() ? 'deleted' : $article->status->value,
             'publishedAt' => $article->published_at?->format('j M Y'),
             'readingMinutes' => $article->readingMinutes(),
         ]);
@@ -80,6 +82,24 @@ class ArticleController extends Controller
         $article->update($this->attributes($request, $article));
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Article saved.')]);
+
+        return back();
+    }
+
+    public function destroy(Article $article): RedirectResponse
+    {
+        $article->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Article deleted. You can restore it.')]);
+
+        return back();
+    }
+
+    public function restore(Article $article): RedirectResponse
+    {
+        $article->restore();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Article restored.')]);
 
         return back();
     }

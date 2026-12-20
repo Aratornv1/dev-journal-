@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 
 defineProps<{ current: string }>();
 
-const filters = ['all', 'published', 'draft', 'archived'];
+const filters = ['all', 'published', 'draft', 'archived', 'deleted'];
 </script>
 
 <template>

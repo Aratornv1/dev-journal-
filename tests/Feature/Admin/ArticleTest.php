@@ -83,6 +83,16 @@ test('editing keeps the publication time in every status', function (string $sta
         ->and($article->status->value)->toBe($status);
 })->with(['draft', 'published', 'archived']);
 
+test('a deleted article can be restored', function () {
+    $article = Article::factory()->create();
+
+    $this->actingAs(admin())->delete("/admin/articles/{$article->id}");
+    $this->assertSoftDeleted($article);
+
+    $this->patch("/admin/articles/{$article->id}/restore");
+    $this->assertNotSoftDeleted($article);
+});
+
 test('reading time counts Cyrillic words', function () {
     $article = Article::factory()->make(['body' => str_repeat('слово ', 401)]);
 
