@@ -30,6 +30,8 @@ The admin pages at `/admin` manage the articles. Register on the site, then give
 php artisan app:make-admin you@example.com
 ```
 
+For local development `php artisan db:seed` creates a test admin and sample articles.
+
 ## Run with Docker
 
 You only need Docker: the PHP packages are installed and the frontend is built inside the containers. `docker-compose.yml` starts everything the site uses:
