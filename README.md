@@ -22,6 +22,14 @@ php artisan serve
 
 The site is available at `http://localhost:8000`.
 
+## Admin pages
+
+The admin pages at `/admin` manage the articles. Register on the site, then give your account access:
+
+```shell
+php artisan app:make-admin you@example.com
+```
+
 ## Run with Docker
 
 You only need Docker: the PHP packages are installed and the frontend is built inside the containers. `docker-compose.yml` starts everything the site uses:
