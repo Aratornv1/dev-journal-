@@ -28,6 +28,9 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
 
         Gate::define('admin', fn (User $user): bool => $user->is_admin);
+
+        // Guests can open the design book everywhere except production
+        Gate::define('view-design-book', fn (?User $user): bool => ! app()->isProduction() || $user?->is_admin === true);
     }
 
     /**
