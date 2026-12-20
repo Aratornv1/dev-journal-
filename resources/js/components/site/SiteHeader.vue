@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { Menu } from '@lucide/vue';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { Button } from '@/components/ui/button';
 
 const open = ref(false);
-const links = [
+const page = usePage();
+const links = computed(() => [
     { label: 'Home', href: '/' },
     { label: 'Articles', href: '/articles' },
     { label: 'About', href: '/about' },
-    { label: 'Admin', href: '/admin' },
-];
+    ...(page.props.auth.user?.is_admin ? [{ label: 'Admin', href: '/admin' }] : []),
+]);
 </script>
 
 <template>
