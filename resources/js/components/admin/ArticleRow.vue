@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, router } from '@inertiajs/vue3';
 import type { ArticleRowData } from '@/components/admin/articleForm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
-defineProps<{ article: ArticleRowData }>();
+const props = defineProps<{ article: ArticleRowData }>();
+
+const remove = () => router.delete(`/admin/articles/${props.article.id}`, { preserveScroll: true });
+const restore = () => router.patch(`/admin/articles/${props.article.id}/restore`, {}, { preserveScroll: true });
 </script>
 
 <template>
@@ -16,7 +19,11 @@ defineProps<{ article: ArticleRowData }>();
             <span class="md:w-14">{{ article.readingMinutes }} min</span>
         </div>
         <div class="flex gap-2 md:w-44">
-            <Button as-child variant="outline"><Link :href="`/admin/articles/${article.id}/edit`">Edit</Link></Button>
+            <Button v-if="article.status === 'deleted'" variant="outline" @click="restore">Restore</Button>
+            <template v-else>
+                <Button as-child variant="outline"><Link :href="`/admin/articles/${article.id}/edit`">Edit</Link></Button>
+                <Button variant="outline" class="text-destructive" @click="remove">Delete</Button>
+            </template>
         </div>
     </li>
 </template>
