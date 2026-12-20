@@ -1,31 +1,38 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
-import { computed, ref } from 'vue';
+import type { ArticleRowData } from '@/components/admin/articleForm';
 import ArticleRow from '@/components/admin/ArticleRow.vue';
 import StatusFilter from '@/components/admin/StatusFilter.vue';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/dj/AdminLayout.vue';
 
-const filter = ref('All');
-const rows = [
-    { title: 'How nginx talks to PHP-FPM', status: 'Published', date: '12 Dec 2026', reading: '6 min' },
-    { title: 'Docker Compose for Laravel', status: 'Published', date: '8 Dec 2026', reading: '8 min' },
-    { title: 'Vue or React for a blog?', status: 'Draft', date: '—', reading: '7 min' },
-    { title: 'Git flow with three branches', status: 'Archived', date: '27 Nov 2026', reading: '5 min' },
-    { title: 'Soft delete in Eloquent', status: 'Deleted', date: '20 Nov 2026', reading: '3 min' },
-];
-const visible = computed(() => rows.filter((row) => filter.value === 'All' || row.status === filter.value));
+defineProps<{
+    filter: string;
+    articles: {
+        data: ArticleRowData[];
+        current_page: number;
+        last_page: number;
+        prev_page_url: string | null;
+        next_page_url: string | null;
+    };
+}>();
 </script>
 
 <template>
     <Head title="Admin - Articles" />
     <AdminLayout title="Articles">
         <template #actions>
-            <Button as-child><Link href="/admin/articles/edit">New article</Link></Button>
+            <Button as-child><Link href="/admin/articles/create">New article</Link></Button>
         </template>
-        <StatusFilter v-model="filter" />
-        <ul class="flex flex-col gap-3 md:gap-0 md:overflow-hidden md:rounded-xl md:border">
-            <ArticleRow v-for="row in visible" :key="row.title" v-bind="row" />
+        <StatusFilter :current="filter" />
+        <p v-if="articles.data.length === 0" class="text-muted-foreground">No articles here yet.</p>
+        <ul v-else class="flex flex-col gap-3 md:gap-0 md:overflow-hidden md:rounded-xl md:border">
+            <ArticleRow v-for="article in articles.data" :key="article.id" :article="article" />
         </ul>
+        <nav v-if="articles.last_page > 1" class="mt-6 flex items-center justify-center gap-3" aria-label="Pagination">
+            <Button v-if="articles.prev_page_url" as-child variant="outline"><Link :href="articles.prev_page_url">Previous</Link></Button>
+            <span class="text-muted-foreground text-sm">Page {{ articles.current_page }} of {{ articles.last_page }}</span>
+            <Button v-if="articles.next_page_url" as-child variant="outline"><Link :href="articles.next_page_url">Next</Link></Button>
+        </nav>
     </AdminLayout>
 </template>

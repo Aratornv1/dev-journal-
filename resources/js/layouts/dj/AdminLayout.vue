@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import AdminSidebar from '@/components/admin/AdminSidebar.vue';
+import { Toaster } from '@/components/ui/sonner';
 
 defineProps<{ title: string }>();
 </script>
@@ -14,5 +15,6 @@ defineProps<{ title: string }>();
             </div>
             <slot />
         </main>
+        <Toaster />
     </div>
 </template>
