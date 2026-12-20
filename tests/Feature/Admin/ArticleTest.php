@@ -72,6 +72,17 @@ test('the name, body and a free slug are required', function () {
         ->assertSessionHasErrors(['name', 'body', 'slug']);
 });
 
+test('editing keeps the publication time in every status', function (string $status) {
+    $article = Article::factory()->published()->create(['published_at' => '2026-12-01 10:20:30']);
+
+    $this->actingAs(admin())->put("/admin/articles/{$article->id}", articleData([
+        'slug' => $article->slug, 'status' => $status, 'published_at' => '2026-12-01T10:20',
+    ]))->assertSessionHasNoErrors();
+
+    expect($article->refresh()->published_at?->toDateTimeString())->toBe('2026-12-01 10:20:30')
+        ->and($article->status->value)->toBe($status);
+})->with(['draft', 'published', 'archived']);
+
 test('reading time counts Cyrillic words', function () {
     $article = Article::factory()->make(['body' => str_repeat('слово ', 401)]);
 

@@ -95,7 +95,8 @@ class ArticleController extends Controller
         $current = $article?->published_at;
 
         if ($input !== '') {
-            $data['published_at'] = Carbon::parse($input);
+            // The input has no seconds: keep the stored time when the minute did not change
+            $data['published_at'] = $current?->format(self::INPUT_FORMAT) === $input ? $current : Carbon::parse($input);
         } elseif ($request->string('status')->value() === ArticleStatus::Published->value) {
             $data['published_at'] = $current ?? now();
         } else {
