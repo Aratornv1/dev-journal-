@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\ArticleStatus;
 use Database\Factories\ArticleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +32,17 @@ class Article extends Model
     use HasFactory, SoftDeletes;
 
     private const WORDS_PER_MINUTE = 200;
+
+    /**
+     * Articles readers may see: published, with a publication time that has come. Soft deleted ones are already left out.
+     *
+     * @param  Builder<Article>  $query
+     */
+    #[Scope]
+    protected function published(Builder $query): void
+    {
+        $query->where('status', ArticleStatus::Published)->where('published_at', '<=', now());
+    }
 
     /**
      * @return BelongsTo<User, $this>
