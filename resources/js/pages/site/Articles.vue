@@ -4,6 +4,9 @@ import Pagination from '@/components/Pagination.vue';
 import ArticleGrid from '@/components/site/ArticleGrid.vue';
 import SiteLayout from '@/layouts/dj/SiteLayout.vue';
 import type { ArticleSummary } from '@/types/article';
+import { useT } from '@/composables/useT';
+
+const { t } = useT();
 
 defineProps<{
     articles: {
@@ -17,9 +20,9 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Articles" />
+    <Head :title="t('Articles')" />
     <SiteLayout>
-        <h1 class="mb-8 text-3xl font-bold md:text-4xl">Articles</h1>
+        <h1 class="mb-8 text-3xl font-bold md:text-4xl">{{ t('Articles') }}</h1>
         <ArticleGrid :articles="articles.data" />
         <Pagination
             :current-page="articles.current_page"

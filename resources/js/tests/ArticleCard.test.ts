@@ -4,6 +4,7 @@ import ArticleCard from '@/components/ArticleCard.vue';
 
 vi.mock('@inertiajs/vue3', () => ({
     Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
+    usePage: () => ({ props: {} }),
 }));
 
 describe('ArticleCard', () => {

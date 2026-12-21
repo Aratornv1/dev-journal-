@@ -24,7 +24,7 @@ class ArticleRowResource extends JsonResource
             'id' => $article->id,
             'name' => $article->name,
             'status' => $article->trashed() ? 'deleted' : $article->status->value,
-            'publishedAt' => $article->published_at?->format('j M Y'),
+            'publishedAt' => $article->published_at?->translatedFormat('j M Y'),
             'readingMinutes' => $article->readingMinutes(),
             'coverUrl' => $article->coverUrl('thumb'),
         ];

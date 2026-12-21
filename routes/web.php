@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PublicArticleController;
 use App\Http\Controllers\PublicProjectController;
 use Illuminate\Http\Request;
@@ -19,6 +20,7 @@ Route::get('articles/{slug}', [PublicArticleController::class, 'show'])->name('a
 Route::post('articles/{slug}/comments', [CommentController::class, 'store'])->middleware('throttle:5,1')->name('comments.store');
 Route::get('projects', [PublicProjectController::class, 'index'])->name('projects.index');
 Route::inertia('about', 'site/About');
+Route::post('locale/{locale}', [LocaleController::class, 'update'])->name('locale.update');
 Route::inertia('design-book', 'design-book/Index')->middleware('can:view-design-book');
 
 Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {

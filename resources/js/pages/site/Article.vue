@@ -5,6 +5,9 @@ import ArticleComments from '@/components/site/ArticleComments.vue';
 import type { PublicComment } from '@/components/site/ArticleComments.vue';
 import SiteLayout from '@/layouts/dj/SiteLayout.vue';
 import type { ArticleSummary } from '@/types/article';
+import { useT } from '@/composables/useT';
+
+const { t, locale } = useT();
 
 defineProps<{ article: ArticleSummary & { html: string; locale: string; coverWidth: number }; comments: PublicComment[] }>();
 </script>
@@ -13,8 +16,8 @@ defineProps<{ article: ArticleSummary & { html: string; locale: string; coverWid
     <Head :title="article.name" />
     <SiteLayout>
         <article class="mx-auto flex max-w-3xl flex-col gap-5" :lang="article.locale">
-            <Link href="/articles" class="text-primary text-sm font-medium" lang="en">← All articles</Link>
-            <p class="text-muted-foreground text-sm font-medium" lang="en">{{ article.publishedAt }} · {{ article.readingMinutes }} min read</p>
+            <Link href="/articles" class="text-primary text-sm font-medium" :lang="locale">← {{ t('All articles') }}</Link>
+            <p class="text-muted-foreground text-sm font-medium" :lang="locale">{{ article.publishedAt }} · {{ t(':count min read', { count: article.readingMinutes }) }}</p>
             <h1 class="text-3xl font-bold md:text-5xl">{{ article.name }}</h1>
             <p v-if="article.description" class="text-muted-foreground text-lg">{{ article.description }}</p>
             <img v-if="article.coverUrl" :src="article.coverUrl" alt="" class="mx-auto rounded-xl max-sm:!w-full" :style="{ width: `${article.coverWidth}%` }" />
