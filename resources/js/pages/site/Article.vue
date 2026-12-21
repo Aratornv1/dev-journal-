@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import ArticleBody from '@/components/ArticleBody.vue';
 import SiteLayout from '@/layouts/dj/SiteLayout.vue';
 import type { ArticleSummary } from '@/types/article';
 
-defineProps<{ article: ArticleSummary & { body: string; locale: string } }>();
+defineProps<{ article: ArticleSummary & { html: string; locale: string } }>();
 </script>
 
 <template>
@@ -14,8 +15,7 @@ defineProps<{ article: ArticleSummary & { body: string; locale: string } }>();
             <p class="text-muted-foreground text-sm font-medium" lang="en">{{ article.publishedAt }} · {{ article.readingMinutes }} min read</p>
             <h1 class="text-3xl font-bold md:text-5xl">{{ article.name }}</h1>
             <p v-if="article.description" class="text-muted-foreground text-lg">{{ article.description }}</p>
-            <!-- Plain text with its line breaks: nothing from the article is read as HTML -->
-            <div class="text-lg leading-relaxed break-words whitespace-pre-line">{{ article.body }}</div>
+            <ArticleBody :key="article.slug" :html="article.html" />
         </article>
     </SiteLayout>
 </template>

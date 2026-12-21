@@ -30,3 +30,4 @@ Thumbs.db
 /resources/js/routes
 /resources/js/wayfinder
 /.playwright-mcp
+/public/uploads

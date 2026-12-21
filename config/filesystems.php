@@ -47,6 +47,15 @@ return [
             'report' => false,
         ],
 
+        // Photos of articles. Inside public/, so nginx and artisan serve them without a symbolic link
+        'uploads' => [
+            'driver' => 'local',
+            'root' => public_path('uploads'),
+            'url' => '/uploads',
+            'visibility' => 'public',
+            'throw' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),
