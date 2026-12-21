@@ -11,7 +11,8 @@ const languages = [
     { code: 'en', label: 'EN' },
     { code: 'uk', label: 'UA' },
 ];
-const choose = (code: string) => router.post(`/locale/${code}`, {}, { preserveScroll: true });
+// Inertia swaps only the page content, so the language of the document is set here
+const choose = (code: string) => router.post(`/locale/${code}`, {}, { preserveScroll: true, onSuccess: () => (document.documentElement.lang = code) });
 
 const open = ref(false);
 const page = usePage();

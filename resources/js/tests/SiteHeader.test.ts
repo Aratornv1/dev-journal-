@@ -40,7 +40,9 @@ describe('SiteHeader', () => {
 
         expect(header.find('nav').text()).toContain('Головна');
         await header.find('button[lang="uk"]').trigger('click');
-        expect(router.post).toHaveBeenCalledWith('/locale/uk', {}, { preserveScroll: true });
+        expect(router.post).toHaveBeenCalledWith('/locale/uk', {}, expect.objectContaining({ preserveScroll: true }));
+        router.post.mock.calls[0][2].onSuccess();
+        expect(document.documentElement.lang).toBe('uk');
         page.props.translations = {};
     });
 });
