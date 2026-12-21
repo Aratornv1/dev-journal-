@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import ArticleFields from '@/components/admin/ArticleFields.vue';
-import type { ArticleFormData } from '@/components/admin/articleForm';
+import type { ArticleFormData, Option } from '@/components/admin/articleForm';
 import ArticleSettings from '@/components/admin/ArticleSettings.vue';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/dj/AdminLayout.vue';
 
 const props = defineProps<{
+    statuses: Option[];
+    locales: Option[];
     article: {
         id: number;
         name: string;
@@ -56,7 +58,7 @@ const save = () => {
         </template>
         <form class="flex flex-col gap-6 lg:flex-row" @submit.prevent="save">
             <ArticleFields v-model:name="form.name" v-model:slug="form.slug" v-model:description="form.description" v-model:body="form.body" :errors="form.errors" />
-            <ArticleSettings v-model:status="form.status" v-model:published-at="form.published_at" v-model:locale="form.locale" :errors="form.errors" :reading-minutes="article?.readingMinutes ?? null" />
+            <ArticleSettings v-model:status="form.status" v-model:published-at="form.published_at" v-model:locale="form.locale" :errors="form.errors" :reading-minutes="article?.readingMinutes ?? null" :statuses="statuses" :locales="locales" />
         </form>
     </AdminLayout>
 </template>

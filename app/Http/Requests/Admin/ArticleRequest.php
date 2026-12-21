@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Enums\ArticleStatus;
 use App\Models\Article;
+use App\Models\Locale;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
@@ -34,7 +35,7 @@ class ArticleRequest extends FormRequest
             'slug' => ['required', 'string', 'max:255', Rule::unique(Article::class)->ignore($article instanceof Article ? $article->id : null)],
             'description' => ['nullable', 'string', 'max:500'],
             'body' => ['required', 'string'],
-            'locale' => ['required', Rule::in(['en', 'uk'])],
+            'locale' => ['required', Rule::exists(Locale::class, 'code')],
             'status' => ['required', Rule::enum(ArticleStatus::class)],
             'published_at' => ['nullable', 'date'],
         ];
