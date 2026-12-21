@@ -3,7 +3,9 @@ import { Head } from '@inertiajs/vue3';
 import ArticleGrid from '@/components/site/ArticleGrid.vue';
 import HeroSection from '@/components/site/HeroSection.vue';
 import SiteLayout from '@/layouts/dj/SiteLayout.vue';
-import { posts } from '@/lib/demoPosts';
+import type { ArticleSummary } from '@/types/article';
+
+defineProps<{ articles: ArticleSummary[] }>();
 </script>
 
 <template>
@@ -11,6 +13,6 @@ import { posts } from '@/lib/demoPosts';
     <SiteLayout>
         <HeroSection />
         <h2 class="mb-6 text-2xl font-semibold">Latest articles</h2>
-        <ArticleGrid :posts="posts.slice(0, 3)" />
+        <ArticleGrid :articles="articles" />
     </SiteLayout>
 </template>

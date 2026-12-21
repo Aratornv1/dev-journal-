@@ -1,11 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\PublicArticleController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'site/Home')->name('home');
-Route::inertia('articles', 'site/Articles');
-Route::inertia('articles/demo', 'site/Article');
+Route::get('/', [PublicArticleController::class, 'home'])->name('home');
+Route::get('articles', [PublicArticleController::class, 'index'])->name('articles.index');
+Route::get('articles/{slug}', [PublicArticleController::class, 'show'])->name('articles.show');
 Route::inertia('about', 'site/About');
 Route::inertia('design-book', 'design-book/Index')->middleware('can:view-design-book');
 

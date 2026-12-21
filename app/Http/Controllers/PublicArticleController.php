@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Article;
+use Illuminate\Database\Eloquent\Builder;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class PublicArticleController extends Controller
+{
+    private const LATEST = 3;
+
+    private const PER_PAGE = 6;
+
+    public function home(): Response
+    {
+        $latest = $this->newestFirst()->limit(self::LATEST)->get()->map($this->summary(...))->values()->all();
+
+        return Inertia::render('site/Home', ['articles' => $latest]);
+    }
+
+    public function index(): Response
+    {
+        return Inertia::render('site/Articles', [
+            'articles' => $this->newestFirst()->paginate(self::PER_PAGE)->through($this->summary(...)),
+        ]);
+    }
+
+    public function show(string $slug): Response
+    {
+        $article = Article::query()->published()->where('slug', $slug)->firstOrFail();
+
+        return Inertia::render('site/Article', [
+            'article' => [...$this->summary($article), 'body' => $article->body, 'locale' => $article->locale],
+        ]);
+    }
+
+    /**
+     * @return Builder<Article>
+     */
+    private function newestFirst(): Builder
+    {
+        // The id keeps the order stable when two articles have the same publication time
+        return Article::query()->published()->latest('published_at')->latest('id');
+    }
+
+    /**
+     * @return array{slug: string, name: string, description: string|null, publishedAt: string|null, readingMinutes: int}
+     */
+    private function summary(Article $article): array
+    {
+        return [
+            'slug' => $article->slug,
+            'name' => $article->name,
+            'description' => $article->description,
+            'publishedAt' => $article->published_at?->format('j M Y'),
+            'readingMinutes' => $article->readingMinutes(),
+        ];
+    }
+}

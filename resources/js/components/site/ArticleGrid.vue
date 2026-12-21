@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import ArticleCard from '@/components/ArticleCard.vue';
-import type { Post } from '@/lib/demoPosts';
+import type { ArticleSummary } from '@/types/article';
 
-defineProps<{ posts: Post[] }>();
+defineProps<{ articles: ArticleSummary[] }>();
 </script>
 
 <template>
-    <div class="grid gap-6 md:grid-cols-3">
-        <ArticleCard v-for="post in posts" :key="post.title" :post="post" />
+    <p v-if="articles.length === 0" class="text-muted-foreground">No articles yet.</p>
+    <div v-else class="grid gap-6 md:grid-cols-3">
+        <ArticleCard v-for="article in articles" :key="article.slug" :article="article" />
     </div>
 </template>

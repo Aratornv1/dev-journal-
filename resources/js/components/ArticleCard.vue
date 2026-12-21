@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import type { Post } from '@/lib/demoPosts';
+import type { ArticleSummary } from '@/types/article';
 
-defineProps<{ post: Post }>();
+defineProps<{ article: ArticleSummary }>();
 </script>
 
 <template>
-    <Link href="/articles/demo" class="bg-card flex flex-col gap-3 rounded-xl border p-5 transition hover:shadow-md">
-        <div class="bg-accent text-accent-foreground flex h-44 items-center justify-center rounded-lg text-sm font-medium">Cover image</div>
-        <p class="text-muted-foreground text-xs font-medium">{{ post.meta }}</p>
-        <h3 class="text-xl font-semibold">{{ post.title }}</h3>
-        <p class="text-muted-foreground text-sm">{{ post.excerpt }}</p>
+    <Link :href="`/articles/${article.slug}`" class="bg-card flex flex-col gap-3 rounded-xl border p-5 transition hover:shadow-md">
+        <p class="text-muted-foreground text-xs font-medium">{{ article.publishedAt }} · {{ article.readingMinutes }} min read</p>
+        <h3 class="text-xl font-semibold">{{ article.name }}</h3>
+        <p v-if="article.description" class="text-muted-foreground text-sm">{{ article.description }}</p>
     </Link>
 </template>
