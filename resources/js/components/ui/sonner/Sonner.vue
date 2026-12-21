@@ -3,10 +3,12 @@ import type { ToasterProps } from "vue-sonner"
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from "@lucide/vue"
 import { Toaster as Sonner } from "vue-sonner"
 import { cn } from "@/lib/utils"
+import { useT } from "@/composables/useT"
 
 import 'vue-sonner/style.css';
 
 const props = defineProps<ToasterProps>()
+const { t } = useT()
 </script>
 
 <template>
@@ -19,6 +21,7 @@ const props = defineProps<ToasterProps>()
       '--border-radius': 'var(--radius)',
     }"
     v-bind="props"
+    :container-aria-label="t('Notifications')"
   >
     <template #success-icon>
       <CircleCheckIcon class="size-4" />

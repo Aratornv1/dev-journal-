@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useT } from "@/composables/useT"
 import type { HTMLAttributes } from "vue"
 import { PanelLeftClose, PanelLeftOpen } from "@lucide/vue"
 import { cn } from "@/lib/utils"
@@ -10,6 +11,8 @@ const props = defineProps<{
 }>()
 
 const { isMobile, state, toggleSidebar } = useSidebar()
+
+const { t } = useT()
 </script>
 
 <template>
@@ -23,6 +26,6 @@ const { isMobile, state, toggleSidebar } = useSidebar()
   >
     <PanelLeftOpen v-if="isMobile || state === 'collapsed'" />
     <PanelLeftClose v-else />
-    <span class="sr-only">Toggle sidebar</span>
+    <span class="sr-only">{{ t('Toggle sidebar') }}</span>
   </Button>
 </template>

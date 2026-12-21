@@ -1,3 +1,4 @@
+import { useT } from '@/composables/useT';
 import type { Cleanup } from '@/lib/articleBlocks';
 import { replaceWithFigure, showProblem } from '@/lib/blocks/figure';
 
@@ -15,6 +16,7 @@ const button = (label: string, text: string, run: () => void): HTMLButtonElement
 };
 
 export const enhanceDiagrams = async (root: HTMLElement): Promise<Cleanup[]> => {
+    const { t } = useT();
     const blocks = [...root.querySelectorAll<HTMLElement>('pre > code.language-mermaid')];
 
     if (blocks.length === 0) {
@@ -79,10 +81,10 @@ export const enhanceDiagrams = async (root: HTMLElement): Promise<Cleanup[]> => 
         view.addEventListener('wheel', wheel, { passive: false });
 
         tools.append(
-            button('Zoom in', '+', () => zoom.zoomIn()),
-            button('Zoom out', '−', () => zoom.zoomOut()),
-            button('Reset the view', 'Reset', () => zoom.reset()),
-            button('Full screen', 'Full screen', () => {
+            button(t('Zoom in'), '+', () => zoom.zoomIn()),
+            button(t('Zoom out'), '−', () => zoom.zoomOut()),
+            button(t('Reset the view'), t('Reset'), () => zoom.reset()),
+            button(t('Full screen'), t('Full screen'), () => {
                 void (document.fullscreenElement ? document.exitFullscreen() : figure.requestFullscreen());
             }),
         );
