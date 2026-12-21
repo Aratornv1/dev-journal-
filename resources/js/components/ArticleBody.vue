@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { enhanceArticle } from '@/lib/articleBlocks';
+import { useT } from '@/composables/useT';
+
+const { locale } = useT();
 
 // The HTML comes from MarkdownRenderer on the server, which removes raw HTML and unsafe links
 const props = defineProps<{ html: string }>();
@@ -30,7 +33,7 @@ const draw = async () => {
 };
 
 onMounted(draw);
-watch(() => props.html, draw);
+watch([() => props.html, locale], draw);
 onBeforeUnmount(() => {
     version += 1;
     cleanup();
