@@ -198,6 +198,9 @@
 .article-body table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; background: var(--card); font-size: 0.95rem; }
 .article-body :is(th, td) { border: 1px solid var(--border); padding: 0.55em 0.9em; text-align: left; }
 .article-body th { background: var(--accent); }
+.article-figure { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; overflow-x: auto; }
+.article-figure svg { display: block; max-width: 100%; height: auto; margin-inline: auto; }
+
 /* Tables made sortable by simple-datatables */
 .article-body .datatable-top, .article-body .datatable-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-block: 0.5rem; }
 .article-body .datatable-input { background: var(--card); border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.4em 0.8em; font-size: 0.9rem; }
@@ -213,3 +216,13 @@
 .article-body .datatable-pagination-list { display: flex; gap: 0.35rem; list-style: none; padding: 0; }
 .article-body .datatable-pagination-list button { border: 1px solid var(--border); border-radius: 0.4rem; padding: 0.15em 0.7em; background: var(--card); font-size: 0.85rem; }
 .article-body .datatable-pagination-list .datatable-active button { background: var(--primary); color: var(--primary-foreground); }
+
+/* Zoomable diagrams */
+.diagram-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; margin-bottom: 0.5rem; }
+.diagram-tools button { border: 1px solid var(--border); border-radius: 0.4rem; padding: 0.15em 0.7em; background: var(--card); font-size: 0.85rem; }
+.diagram-tools button:hover { background: var(--accent); }
+.diagram-view { overflow: hidden; }
+.article-figure:fullscreen { display: flex; flex-direction: column; overflow: auto; border-radius: 0; }
+.article-figure:fullscreen .diagram-view { flex: 1; display: grid; place-content: center; }
+.article-figure:fullscreen svg { width: 92vw; max-width: none !important; max-height: 85vh; }
+
