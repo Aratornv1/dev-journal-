@@ -32,6 +32,14 @@ php artisan app:make-admin you@example.com
 
 For local development `php artisan db:seed` creates a test admin and sample articles.
 
+## Writing articles
+
+The body of an article is Markdown. The editor in the admin pages has buttons for headings, lists, tables, code and photos, and a preview. Raw HTML is removed. On the public page tables can be sorted (longer ones also searched).
+
+Photos (JPG, PNG, WebP or GIF up to 2 MB) are saved in `public/uploads`, which Git ignores.
+
+`php artisan db:seed --class=ShowcaseArticleSeeder` adds an article that shows every block.
+
 ## Run with Docker
 
 You only need Docker: the PHP packages are installed and the frontend is built inside the containers. `docker-compose.yml` starts everything the site uses:

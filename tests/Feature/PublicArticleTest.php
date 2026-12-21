@@ -47,7 +47,7 @@ test('a published article opens by its slug', function () {
     $this->get('/articles/hello')->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('site/Article')
         ->where('article.name', $article->name)
-        ->where('article.body', "First line\nSecond line")
+        ->where('article.html', "<p>First line<br />\nSecond line</p>\n")
         ->where('article.readingMinutes', 1));
 });
 

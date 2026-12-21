@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Support\MarkdownRenderer;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -27,12 +28,12 @@ class PublicArticleController extends Controller
         ]);
     }
 
-    public function show(string $slug): Response
+    public function show(string $slug, MarkdownRenderer $markdown): Response
     {
         $article = Article::query()->published()->where('slug', $slug)->firstOrFail();
 
         return Inertia::render('site/Article', [
-            'article' => [...$this->summary($article), 'body' => $article->body, 'locale' => $article->locale],
+            'article' => [...$this->summary($article), 'html' => $markdown->toHtml($article->body), 'locale' => $article->locale],
         ]);
     }
 

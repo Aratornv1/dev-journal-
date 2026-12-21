@@ -21,6 +21,6 @@ class DatabaseSeeder extends Seeder
             ?? User::factory()->create(['name' => 'Test User', 'email' => 'test@example.com']);
         $admin->forceFill(['is_admin' => true])->save();
 
-        $this->call(ArticleSeeder::class);
+        $this->call([ArticleSeeder::class, ShowcaseArticleSeeder::class]);
     }
 }
