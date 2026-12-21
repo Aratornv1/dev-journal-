@@ -2,6 +2,11 @@
 
 return [
 
+    // Translation of articles; the key of the free plan ends with ":fx"
+    'deepl' => [
+        'key' => env('DEEPL_API_KEY'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

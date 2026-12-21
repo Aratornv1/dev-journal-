@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import ArticleFields from '@/components/admin/ArticleFields.vue';
 import type { ArticleFormData, Option } from '@/components/admin/articleForm';
 import ArticleSettings from '@/components/admin/ArticleSettings.vue';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/dj/AdminLayout.vue';
+import { ref } from 'vue';
 import { useT } from '@/composables/useT';
 
 const { t } = useT();
@@ -24,6 +25,7 @@ const props = defineProps<{
         readingMinutes: number;
         coverUrl: string | null;
         coverWidth: number;
+        translationId: number | null;
     } | null;
 }>();
 
@@ -49,6 +51,14 @@ const syncServerValues = () => {
     form.remove_cover = false;
 };
 
+const translating = ref(false);
+
+// The saved text is translated, so unsaved changes would be left out
+const translate = () => {
+    translating.value = true;
+    router.post(`/admin/articles/${props.article?.id}/translation`, {}, { onFinish: () => (translating.value = false) });
+};
+
 const save = () => {
     const options = { preserveScroll: true, onSuccess: syncServerValues };
 
@@ -66,6 +76,12 @@ const save = () => {
     <AdminLayout :title="article ? t('Edit article') : t('New article')">
         <template #actions>
             <Button as-child variant="outline"><Link href="/admin">{{ t('Back') }}</Link></Button>
+            <template v-if="article && article.locale === 'uk'">
+                <Button v-if="article.translationId" as-child variant="outline"><Link :href="`/admin/articles/${article.translationId}/edit`">{{ t('Open the translation') }}</Link></Button>
+                <Button v-else variant="outline" :disabled="translating || form.isDirty" :title="form.isDirty ? t('Save the article first') : ''" @click="translate">
+                    {{ translating ? t('Translating...') : t('Translate to English') }}
+                </Button>
+            </template>
             <Button :disabled="form.processing" @click="save">{{ t('Save') }}</Button>
         </template>
         <form class="flex flex-col gap-6 lg:flex-row" @submit.prevent="save">

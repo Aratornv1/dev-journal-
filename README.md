@@ -158,3 +158,9 @@ GitHub Actions runs four checks on every pull request: `Pint` (code style), `Tes
 - Readers can comment on published articles without an account. A comment is shown only after an admin approves it under `/admin/comments`.
 - Against spam: a hidden field for robots, at most 5 comments a minute from one address, and the approval step.
 
+## Languages and translation
+
+- The interface is in English or Ukrainian (the `EN | UA` switch). Ukrainian texts are in `lang/uk.json` and `lang/uk/`; the English text is the key.
+- A Ukrainian article can be translated into an English draft with DeepL: set `DEEPL_API_KEY` in `.env`, save the article and press **Translate to English**.
+- The name, description and body are sent to DeepL. Code blocks (with charts and diagrams), inline code and addresses are not translated.
+

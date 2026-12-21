@@ -11,7 +11,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Spatie\Image\Enums\Fit;
 use Spatie\MediaLibrary\HasMedia;
@@ -21,6 +23,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 /**
  * @property int $id
  * @property int $user_id
+ * @property int|null $translation_of_id
  * @property string $name
  * @property string $slug
  * @property string|null $description
@@ -57,6 +60,48 @@ class Article extends Model implements HasMedia
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    /**
+     * @return BelongsTo<Article, $this>
+     */
+    public function translationOf(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'translation_of_id');
+    }
+
+    /**
+     * @return HasOne<Article, $this>
+     */
+    public function translation(): HasOne
+    {
+        return $this->hasOne(self::class, 'translation_of_id');
+    }
+
+    // The same text in the other language, when readers may see it
+    public function publishedCounterpart(): ?Article
+    {
+        return self::query()->published()
+            ->where(fn (Builder $query) => $query->where('translation_of_id', $this->id)->orWhere('id', $this->translation_of_id))
+            ->first();
+    }
+
+    /**
+     * For public lists: an article written in two languages appears once, in the language of the visitor.
+     *
+     * @param  Builder<Article>  $query
+     */
+    #[Scope]
+    protected function onceFor(Builder $query, string $locale): void
+    {
+        $query->where(fn (Builder $query) => $query->where('articles.locale', $locale)->orWhereNotExists(
+            fn (QueryBuilder $other) => $other->from('articles as other')
+                ->where('other.locale', $locale)
+                ->where('other.status', ArticleStatus::Published)
+                ->where('other.published_at', '<=', now())
+                ->whereNull('other.deleted_at')
+                ->where(fn (QueryBuilder $pair) => $pair->whereColumn('other.translation_of_id', 'articles.id')->orWhereColumn('other.id', 'articles.translation_of_id')),
+        ));
     }
 
     /**
