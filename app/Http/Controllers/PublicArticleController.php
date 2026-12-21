@@ -34,6 +34,8 @@ class PublicArticleController extends Controller
     {
         $article = Article::query()->published()->where('slug', $slug)->firstOrFail();
 
+        $counterpart = $article->publishedCounterpart();
+
         return Inertia::render('site/Article', [
             'article' => [
                 ...$this->summary($article),
@@ -41,6 +43,7 @@ class PublicArticleController extends Controller
                 'coverWidth' => $article->coverWidth(),
                 'html' => $markdown->toHtml($article->body),
                 'locale' => $article->locale,
+                'translation' => $counterpart === null ? null : ['slug' => $counterpart->slug, 'locale' => $counterpart->locale],
             ],
             'comments' => CommentResource::collection($article->comments()->whereNotNull('approved_at')->oldest('id')->get())->resolve(),
         ]);
@@ -52,7 +55,7 @@ class PublicArticleController extends Controller
     private function newestFirst(): Builder
     {
         // The id keeps the order stable when two articles have the same publication time
-        return Article::query()->published()->with('media')->latest('published_at')->latest('id');
+        return Article::query()->published()->onceFor(app()->getLocale())->with('media')->latest('published_at')->latest('id');
     }
 
     /**

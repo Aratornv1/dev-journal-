@@ -33,6 +33,7 @@ class ArticleFormResource extends JsonResource
             'readingMinutes' => $article->readingMinutes(),
             'coverUrl' => $article->coverUrl('thumb'),
             'coverWidth' => $article->coverWidth(),
+            'translationId' => $article->translation?->id,
         ];
     }
 }

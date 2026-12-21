@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CommentController as AdminCommentController;
 use App\Http\Controllers\Admin\EditorController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\LocaleController;
@@ -43,6 +44,7 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
     Route::get('articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
     Route::put('articles/{article}', [ArticleController::class, 'update'])->name('articles.update');
     Route::delete('articles/{article}', [ArticleController::class, 'destroy'])->name('articles.destroy');
+    Route::post('articles/{article}/translation', [TranslationController::class, 'store'])->middleware('throttle:10,1')->name('articles.translate');
     Route::patch('articles/{article}/restore', [ArticleController::class, 'restore'])->withTrashed()->name('articles.restore');
 });
 
