@@ -85,6 +85,9 @@ jobs:
           npm run build
           npm run types:check
 
+      - name: Run frontend tests
+        run: npm test
+
       - name: Run tests
         run: php artisan test
 
