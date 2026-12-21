@@ -7,6 +7,9 @@ import type { ProjectData } from '@/components/admin/ProjectForm.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/dj/AdminLayout.vue';
+import { useT } from '@/composables/useT';
+
+const { t } = useT();
 
 defineProps<{ projects: ProjectData[] }>();
 
@@ -16,10 +19,10 @@ const remove = (id: number) => router.delete(`/admin/projects/${id}`, { preserve
 </script>
 
 <template>
-    <Head title="Admin - Projects" />
-    <AdminLayout title="Projects">
+    <Head :title="t('Admin') + ' - ' + t('Projects')" />
+    <AdminLayout :title="t('Projects')">
         <ProjectForm class="mb-6" />
-        <p v-if="projects.length === 0" class="text-muted-foreground">No projects yet.</p>
+        <p v-if="projects.length === 0" class="text-muted-foreground">{{ t('No projects yet.') }}</p>
         <ul v-else class="flex flex-col gap-3">
             <li v-for="project in projects" :key="project.id">
                 <ProjectForm v-if="editing === project.id" :project="project" @done="editing = null" />
@@ -28,9 +31,9 @@ const remove = (id: number) => router.delete(`/admin/projects/${id}`, { preserve
                         <p class="font-medium">{{ project.name }}</p>
                         <p class="text-muted-foreground truncate text-sm">{{ project.description }}</p>
                     </div>
-                    <Badge variant="secondary">{{ project.is_published ? 'Shown' : 'Hidden' }}</Badge>
+                    <Badge variant="secondary">{{ project.is_published ? t('Shown') : t('Hidden') }}</Badge>
                     <div class="flex gap-2">
-                        <Button variant="outline" size="sm" @click="editing = project.id">Edit</Button>
+                        <Button variant="outline" size="sm" @click="editing = project.id">{{ t('Edit') }}</Button>
                         <ConfirmButton @confirm="remove(project.id)" />
                     </div>
                 </div>

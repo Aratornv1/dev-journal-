@@ -5,6 +5,9 @@ import type { ArticleFormData, Option } from '@/components/admin/articleForm';
 import ArticleSettings from '@/components/admin/ArticleSettings.vue';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/dj/AdminLayout.vue';
+import { useT } from '@/composables/useT';
+
+const { t } = useT();
 
 const props = defineProps<{
     statuses: Option[];
@@ -59,11 +62,11 @@ const save = () => {
 </script>
 
 <template>
-    <Head :title="article ? 'Edit article' : 'New article'" />
-    <AdminLayout :title="article ? 'Edit article' : 'New article'">
+    <Head :title="article ? t('Edit article') : t('New article')" />
+    <AdminLayout :title="article ? t('Edit article') : t('New article')">
         <template #actions>
-            <Button as-child variant="outline"><Link href="/admin">Back</Link></Button>
-            <Button :disabled="form.processing" @click="save">Save</Button>
+            <Button as-child variant="outline"><Link href="/admin">{{ t('Back') }}</Link></Button>
+            <Button :disabled="form.processing" @click="save">{{ t('Save') }}</Button>
         </template>
         <form class="flex flex-col gap-6 lg:flex-row" @submit.prevent="save">
             <ArticleFields v-model:name="form.name" v-model:slug="form.slug" v-model:description="form.description" v-model:body="form.body" :errors="form.errors" />

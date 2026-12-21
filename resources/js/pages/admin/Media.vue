@@ -5,6 +5,9 @@ import ConfirmButton from '@/components/admin/ConfirmButton.vue';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/dj/AdminLayout.vue';
 import { postJson } from '@/lib/postJson';
+import { useT } from '@/composables/useT';
+
+const { t } = useT();
 
 defineProps<{ photos: { file: string; url: string; kilobytes: number; usedIn: number }[] }>();
 
@@ -29,7 +32,7 @@ const upload = async (event: Event) => {
         await postJson('/admin/editor/upload', data);
         router.reload();
     } catch (error) {
-        problem.value = error instanceof Error ? error.message : 'The upload failed.';
+        problem.value = error instanceof Error ? error.message : t('The upload failed.');
     }
 };
 
@@ -42,20 +45,20 @@ const remove = (file: string) => router.delete(`/admin/media/${file}`, { preserv
 </script>
 
 <template>
-    <Head title="Admin - Media" />
-    <AdminLayout title="Media">
+    <Head :title="t('Admin') + ' - ' + t('Media')" />
+    <AdminLayout :title="t('Media')">
         <template #actions>
-            <Button @click="picker?.click()">Upload photo</Button>
-            <input ref="picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" aria-label="New photo file" tabindex="-1" @change="upload" />
+            <Button @click="picker?.click()">{{ t('Upload photo') }}</Button>
+            <input ref="picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" :aria-label="t('New photo file')" tabindex="-1" @change="upload" />
         </template>
         <p v-if="problem" class="text-destructive mb-4 text-sm" role="alert">{{ problem }}</p>
-        <p v-if="photos.length === 0" class="text-muted-foreground">No photos yet. Cover pictures are managed in their article.</p>
+        <p v-if="photos.length === 0" class="text-muted-foreground">{{ t('No photos yet. Cover pictures are managed in their article.') }}</p>
         <ul v-else class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <li v-for="photo in photos" :key="photo.file" class="bg-card flex flex-col gap-2 rounded-xl border p-3">
                 <img :src="photo.url" alt="" loading="lazy" class="bg-muted aspect-video w-full rounded-lg object-contain" />
-                <p class="text-muted-foreground text-sm">{{ photo.kilobytes }} KB · {{ photo.usedIn === 0 ? 'not used' : `used in ${photo.usedIn}` }}</p>
+                <p class="text-muted-foreground text-sm">{{ photo.kilobytes }} KB · {{ photo.usedIn === 0 ? t('not used') : t('used in :count', { count: photo.usedIn }) }}</p>
                 <div class="flex flex-wrap gap-2">
-                    <Button variant="outline" size="sm" @click="copy(photo.file, photo.url)">{{ copied === photo.file ? 'Copied' : 'Copy Markdown' }}</Button>
+                    <Button variant="outline" size="sm" @click="copy(photo.file, photo.url)">{{ copied === photo.file ? t('Copied') : t('Copy Markdown') }}</Button>
                     <ConfirmButton v-if="photo.usedIn === 0" @confirm="remove(photo.file)" />
                 </div>
             </li>
