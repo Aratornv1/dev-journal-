@@ -152,7 +152,9 @@ Work goes through three branches: `dev` → `stage` → `main`.
 
 GitHub Actions runs four checks on every pull request: `Pint` (code style), `Tests` (every test must pass), `PHPStan` (static analysis) and `Source branch` (the table above).
 
-## Projects
+## Projects and comments
 
 - Projects are managed under `/admin/projects` and shown on `/projects`.
+- Readers can comment on published articles without an account. A comment is shown only after an admin approves it under `/admin/comments`.
+- Against spam: a hidden field for robots, at most 5 comments a minute from one address, and the approval step.
 

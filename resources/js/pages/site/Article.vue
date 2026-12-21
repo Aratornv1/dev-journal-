@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import ArticleBody from '@/components/ArticleBody.vue';
+import ArticleComments from '@/components/site/ArticleComments.vue';
+import type { PublicComment } from '@/components/site/ArticleComments.vue';
 import SiteLayout from '@/layouts/dj/SiteLayout.vue';
 import type { ArticleSummary } from '@/types/article';
 
-defineProps<{ article: ArticleSummary & { html: string; locale: string; coverWidth: number } }>();
+defineProps<{ article: ArticleSummary & { html: string; locale: string; coverWidth: number }; comments: PublicComment[] }>();
 </script>
 
 <template>
@@ -17,6 +19,7 @@ defineProps<{ article: ArticleSummary & { html: string; locale: string; coverWid
             <p v-if="article.description" class="text-muted-foreground text-lg">{{ article.description }}</p>
             <img v-if="article.coverUrl" :src="article.coverUrl" alt="" class="mx-auto rounded-xl max-sm:!w-full" :style="{ width: `${article.coverWidth}%` }" />
             <ArticleBody :key="article.slug" :html="article.html" />
+            <ArticleComments :key="`comments-${article.slug}`" :slug="article.slug" :comments="comments" />
         </article>
     </SiteLayout>
 </template>
