@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\Comment;
 use App\Support\MarkdownRenderer;
 use Illuminate\Database\Eloquent\Builder;
 use Inertia\Inertia;
@@ -40,6 +41,13 @@ class PublicArticleController extends Controller
                 'html' => $markdown->toHtml($article->body),
                 'locale' => $article->locale,
             ],
+            'comments' => $article->comments()->whereNotNull('approved_at')->oldest('id')->get()
+                ->map(fn (Comment $comment): array => [
+                    'id' => $comment->id,
+                    'authorName' => $comment->author_name,
+                    'body' => $comment->body,
+                    'writtenAt' => $comment->created_at?->format('j M Y'),
+                ])->values()->all(),
         ]);
     }
 

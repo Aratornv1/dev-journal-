@@ -5,6 +5,7 @@ const page = usePage();
 const links = [
     { label: 'Articles', href: '/admin', active: /^\/admin(\?|$|\/articles)/ },
     { label: 'Projects', href: '/admin/projects', active: /^\/admin\/projects/ },
+    { label: 'Comments', href: '/admin/comments', active: /^\/admin\/comments/ },
     { label: 'Media', href: '/admin/media', active: /^\/admin\/media/ },
     { label: 'Users', href: '/admin/users', active: /^\/admin\/users/ },
 ];
