@@ -3,8 +3,10 @@
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\EditorController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\PublicArticleController;
+use App\Http\Controllers\PublicProjectController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -12,6 +14,7 @@ use Inertia\Inertia;
 Route::get('/', [PublicArticleController::class, 'home'])->name('home');
 Route::get('articles', [PublicArticleController::class, 'index'])->name('articles.index');
 Route::get('articles/{slug}', [PublicArticleController::class, 'show'])->name('articles.show');
+Route::get('projects', [PublicProjectController::class, 'index'])->name('projects.index');
 Route::inertia('about', 'site/About');
 Route::inertia('design-book', 'design-book/Index')->middleware('can:view-design-book');
 
@@ -23,6 +26,10 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
     Route::delete('media/{file}', [MediaController::class, 'destroy'])->name('media.destroy');
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::get('projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::post('projects', [ProjectController::class, 'store'])->name('projects.store');
+    Route::put('projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+    Route::delete('projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
     Route::post('editor/preview', [EditorController::class, 'preview'])->name('editor.preview');
     Route::post('editor/upload', [EditorController::class, 'upload'])->name('editor.upload');
     Route::get('articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');

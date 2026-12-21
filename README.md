@@ -151,3 +151,8 @@ Work goes through three branches: `dev` → `stage` → `main`.
 | `main`  | `stage` or `hotfix/*`      |
 
 GitHub Actions runs four checks on every pull request: `Pint` (code style), `Tests` (every test must pass), `PHPStan` (static analysis) and `Source branch` (the table above).
+
+## Projects
+
+- Projects are managed under `/admin/projects` and shown on `/projects`.
+
