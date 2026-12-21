@@ -84,6 +84,16 @@ Connect from your computer, for example from PhpStorm:
 | User     | `dev_journal`                |
 | Password | `DB_PASSWORD` from `.env`    |
 
+## Check pages in a browser with an agent
+
+`.mcp.json` connects [Playwright MCP](https://github.com/microsoft/playwright-mcp), so an agent such as Claude Code can open the site, click through it and take screenshots. It is installed with `npm install` and uses Microsoft Edge without a window; on a computer without Edge, change `--browser` in `.mcp.json` to `chrome`.
+
+1. Start the site, for example with `docker compose up`.
+2. Start the agent in the project folder and approve the `playwright` server.
+3. Ask, for example: "Open http://localhost:8000/design-book and take a screenshot."
+
+Screenshots are saved in `.playwright-mcp/`, which Git ignores.
+
 ## Tests
 
 ```shell
