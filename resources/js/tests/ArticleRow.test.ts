@@ -9,7 +9,7 @@ vi.mock('@inertiajs/vue3', () => ({
     Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
 }));
 
-const article = { id: 7, name: 'My article', status: 'draft', publishedAt: null, readingMinutes: 3 };
+const article = { id: 7, name: 'My article', status: 'draft', publishedAt: null, readingMinutes: 3, coverUrl: null };
 const mountRow = (status: string) => mount(ArticleRow, { props: { article: { ...article, status } } });
 const button = (wrapper: ReturnType<typeof mountRow>, text: string) => wrapper.findAll('button').find((item) => item.text() === text);
 

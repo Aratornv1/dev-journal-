@@ -1,10 +1,11 @@
 # For local development. PHP-FPM runs the code; nginx (see docker-compose.yml) serves the site.
 FROM php:8.5-fpm
 
-# unzip and git are for Composer, libpq-dev for the PostgreSQL extension
+# unzip and git are for Composer, libpq-dev for PostgreSQL, the image libraries for the cover pictures
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip git libpq-dev \
-    && docker-php-ext-install pdo_pgsql \
+    && apt-get install -y --no-install-recommends unzip git libpq-dev libpng-dev libjpeg62-turbo-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-jpeg --with-webp \
+    && docker-php-ext-install pdo_pgsql gd exif \
     && rm -rf /var/lib/apt/lists/*
 
 # Take Composer from its official image

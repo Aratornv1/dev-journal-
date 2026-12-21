@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ArticleFormData, Option } from '@/components/admin/articleForm';
+import CoverField from '@/components/admin/CoverField.vue';
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -9,11 +10,14 @@ defineProps<{
     readingMinutes: number | null;
     statuses: Option[];
     locales: Option[];
+    coverUrl: string | null;
 }>();
 
 const status = defineModel<string>('status', { required: true });
 const publishedAt = defineModel<string>('publishedAt', { required: true });
 const locale = defineModel<string>('locale', { required: true });
+const cover = defineModel<File | null>('cover', { required: true });
+const removeCover = defineModel<boolean>('removeCover', { required: true });
 </script>
 
 <template>
@@ -33,6 +37,8 @@ const locale = defineModel<string>('locale', { required: true });
             </select>
             <InputError :message="errors.locale" />
         </div>
+        <CoverField v-model:file="cover" v-model:remove="removeCover" :saved-url="coverUrl" />
+        <InputError :message="errors.cover" />
         <p v-if="readingMinutes !== null" class="text-muted-foreground text-sm">Reading time: {{ readingMinutes }} min</p>
     </div>
 </template>

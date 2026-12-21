@@ -11,7 +11,9 @@ use App\Models\Locale;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -25,7 +27,7 @@ class ArticleController extends Controller
     public function index(Request $request): Response
     {
         $filter = $request->string('status')->value();
-        $query = Article::query()->latest('id');
+        $query = Article::query()->with('media')->latest('id');
 
         if ($filter === 'deleted') {
             $query->onlyTrashed();
@@ -41,6 +43,7 @@ class ArticleController extends Controller
             'status' => $article->trashed() ? 'deleted' : $article->status->value,
             'publishedAt' => $article->published_at?->format('j M Y'),
             'readingMinutes' => $article->readingMinutes(),
+            'coverUrl' => $article->coverUrl('thumb'),
         ]);
 
         return Inertia::render('admin/Articles', ['articles' => $articles, 'filter' => $filter]);
@@ -58,6 +61,7 @@ class ArticleController extends Controller
         $article = new Article($this->attributes($request, null));
         $article->author()->associate($user);
         $article->save();
+        $this->saveCover($request, $article);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Article created.')]);
 
@@ -76,12 +80,14 @@ class ArticleController extends Controller
             'status' => $article->status->value,
             'publishedAt' => $article->published_at?->format(self::INPUT_FORMAT),
             'readingMinutes' => $article->readingMinutes(),
+            'coverUrl' => $article->coverUrl('thumb'),
         ]]);
     }
 
     public function update(ArticleRequest $request, Article $article): RedirectResponse
     {
         $article->update($this->attributes($request, $article));
+        $this->saveCover($request, $article);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Article saved.')]);
 
@@ -106,6 +112,18 @@ class ArticleController extends Controller
         return back();
     }
 
+    private function saveCover(ArticleRequest $request, Article $article): void
+    {
+        $file = $request->file('cover');
+
+        if ($file instanceof UploadedFile) {
+            // A random name, with the extension taken from the content and not from the sent name
+            $article->addMedia($file)->usingFileName(Str::random(32).'.'.$file->guessExtension())->toMediaCollection(Article::COVER);
+        } elseif ($request->boolean('remove_cover')) {
+            $article->clearMediaCollection(Article::COVER);
+        }
+    }
+
     /**
      * The choices of the status and language fields.
      *
@@ -128,6 +146,8 @@ class ArticleController extends Controller
     {
         /** @var array<string, mixed> $data */
         $data = $request->validated();
+        // The picture is stored by saveCover, it is not a column of the article
+        unset($data['cover'], $data['remove_cover']);
         $input = $request->string('published_at')->value();
         $current = $article?->published_at;
 

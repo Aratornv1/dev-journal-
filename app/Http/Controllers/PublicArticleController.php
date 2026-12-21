@@ -33,7 +33,12 @@ class PublicArticleController extends Controller
         $article = Article::query()->published()->where('slug', $slug)->firstOrFail();
 
         return Inertia::render('site/Article', [
-            'article' => [...$this->summary($article), 'html' => $markdown->toHtml($article->body), 'locale' => $article->locale],
+            'article' => [
+                ...$this->summary($article),
+                'coverUrl' => $article->coverUrl('large'),
+                'html' => $markdown->toHtml($article->body),
+                'locale' => $article->locale,
+            ],
         ]);
     }
 
@@ -43,11 +48,11 @@ class PublicArticleController extends Controller
     private function newestFirst(): Builder
     {
         // The id keeps the order stable when two articles have the same publication time
-        return Article::query()->published()->latest('published_at')->latest('id');
+        return Article::query()->published()->with('media')->latest('published_at')->latest('id');
     }
 
     /**
-     * @return array{slug: string, name: string, description: string|null, publishedAt: string|null, readingMinutes: int}
+     * @return array{slug: string, name: string, description: string|null, publishedAt: string|null, readingMinutes: int, coverUrl: string|null}
      */
     private function summary(Article $article): array
     {
@@ -57,6 +62,7 @@ class PublicArticleController extends Controller
             'description' => $article->description,
             'publishedAt' => $article->published_at?->format('j M Y'),
             'readingMinutes' => $article->readingMinutes(),
+            'coverUrl' => $article->coverUrl('thumb'),
         ];
     }
 }

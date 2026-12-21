@@ -4,4 +4,5 @@ export type ArticleSummary = {
     description: string | null;
     publishedAt: string | null;
     readingMinutes: number;
+    coverUrl: string | null;
 };
