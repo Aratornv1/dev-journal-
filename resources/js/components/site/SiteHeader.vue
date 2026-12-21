@@ -9,6 +9,7 @@ const page = usePage();
 const links = computed(() => [
     { label: 'Home', href: '/' },
     { label: 'Articles', href: '/articles' },
+    { label: 'Projects', href: '/projects' },
     { label: 'About', href: '/about' },
     ...(page.props.auth.user?.is_admin ? [{ label: 'Admin', href: '/admin' }] : []),
 ]);
