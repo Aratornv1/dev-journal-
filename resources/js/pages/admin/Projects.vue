@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import ConfirmButton from '@/components/admin/ConfirmButton.vue';
 import ProjectForm from '@/components/admin/ProjectForm.vue';
 import type { ProjectData } from '@/components/admin/ProjectForm.vue';
 import { Badge } from '@/components/ui/badge';
@@ -10,7 +11,6 @@ import AdminLayout from '@/layouts/dj/AdminLayout.vue';
 defineProps<{ projects: ProjectData[] }>();
 
 const editing = ref<number | null>(null);
-const confirming = ref<number | null>(null);
 
 const remove = (id: number) => router.delete(`/admin/projects/${id}`, { preserveScroll: true });
 </script>
@@ -31,8 +31,7 @@ const remove = (id: number) => router.delete(`/admin/projects/${id}`, { preserve
                     <Badge variant="secondary">{{ project.is_published ? 'Shown' : 'Hidden' }}</Badge>
                     <div class="flex gap-2">
                         <Button variant="outline" size="sm" @click="editing = project.id">Edit</Button>
-                        <Button v-if="confirming !== project.id" variant="outline" size="sm" class="text-destructive" @click="confirming = project.id">Delete</Button>
-                        <Button v-else variant="destructive" size="sm" @click="remove(project.id)">Delete for good</Button>
+                        <ConfirmButton @confirm="remove(project.id)" />
                     </div>
                 </div>
             </li>

@@ -27,7 +27,7 @@ class UserController extends Controller
         $isAdmin = $request->boolean('is_admin');
         $user->changeAdminRights($isAdmin);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $isAdmin ? __('Admin rights given.') : __('Admin rights removed.')]);
+        $this->toast($isAdmin ? __('Admin rights given.') : __('Admin rights removed.'));
 
         return back();
     }

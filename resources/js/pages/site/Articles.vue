@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
+import Pagination from '@/components/Pagination.vue';
 import ArticleGrid from '@/components/site/ArticleGrid.vue';
-import ArticlePagination from '@/components/site/ArticlePagination.vue';
 import SiteLayout from '@/layouts/dj/SiteLayout.vue';
 import type { ArticleSummary } from '@/types/article';
 
@@ -21,7 +21,7 @@ defineProps<{
     <SiteLayout>
         <h1 class="mb-8 text-3xl font-bold md:text-4xl">Articles</h1>
         <ArticleGrid :articles="articles.data" />
-        <ArticlePagination
+        <Pagination
             :current-page="articles.current_page"
             :last-page="articles.last_page"
             :previous-url="articles.prev_page_url"

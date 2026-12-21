@@ -4,6 +4,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export type ProjectData = {
     id: number;
@@ -60,7 +61,7 @@ const save = () => {
         </div>
         <div class="grid gap-1 md:col-span-2">
             <Label :for="`description-${key}`">Description</Label>
-            <textarea :id="`description-${key}`" v-model="fields.description" maxlength="500" rows="3" required class="bg-card rounded-md border p-3 text-sm"></textarea>
+            <Textarea :id="`description-${key}`" v-model="fields.description" maxlength="500" rows="3" required />
             <InputError :message="fields.errors.description" />
         </div>
         <div class="grid gap-1">

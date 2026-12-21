@@ -3,6 +3,7 @@ import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import ArticleBody from '@/components/ArticleBody.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 import { listPhotos, setPhotoWidth, WIDTHS } from '@/lib/photos';
 import { postJson } from '@/lib/postJson';
 import { snippets } from '@/lib/snippets';
@@ -17,7 +18,7 @@ const busy = ref(false);
 const photos = computed(() => listPhotos(body.value));
 
 const insert = async (make: (selected: string) => string) => {
-    const field = area.value;
+    const field = area.value?.element;
 
     if (!field) {
         return;
@@ -89,7 +90,7 @@ const upload = (event: Event) => {
                 <Button type="button" variant="outline" size="sm" :disabled="busy" @click="picker?.click()">Photo</Button>
                 <input ref="picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="sr-only" aria-label="Photo file" tabindex="-1" @change="upload" />
             </div>
-            <textarea id="body" ref="area" v-model="body" rows="18" class="bg-card rounded-md border p-3 font-mono text-sm" required></textarea>
+            <Textarea id="body" ref="area" v-model="body" rows="18" class="font-mono" required />
         </div>
         <fieldset v-if="preview === null && photos.length > 0" class="grid gap-2 rounded-md border p-3">
             <legend class="px-1 text-sm font-medium">Photos in the text: width on the page</legend>
