@@ -25,7 +25,7 @@ class CommentResource extends JsonResource
             'authorName' => $comment->author_name,
             'body' => $comment->body,
             'isApproved' => $comment->approved_at !== null,
-            'writtenAt' => $comment->created_at?->format('j M Y H:i'),
+            'writtenAt' => $comment->created_at?->translatedFormat('j M Y H:i'),
             'article' => $comment->article?->name,
         ];
     }

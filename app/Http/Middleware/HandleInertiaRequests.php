@@ -38,10 +38,23 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => app()->getLocale(),
+            // English texts are the keys themselves, so only other languages need a dictionary
+            'translations' => $this->translations(app()->getLocale()),
             'auth' => [
                 'user' => $request->user(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * @return array<array-key, mixed>
+     */
+    private function translations(string $locale): array
+    {
+        $file = lang_path("{$locale}.json");
+
+        return is_file($file) ? (array) json_decode((string) file_get_contents($file), true) : [];
     }
 }

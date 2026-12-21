@@ -24,7 +24,7 @@ class ArticleSummaryResource extends JsonResource
             'slug' => $article->slug,
             'name' => $article->name,
             'description' => $article->description,
-            'publishedAt' => $article->published_at?->format('j M Y'),
+            'publishedAt' => $article->published_at?->translatedFormat('j M Y'),
             'readingMinutes' => $article->readingMinutes(),
             'coverUrl' => $article->coverUrl('thumb'),
         ];
