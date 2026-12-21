@@ -6,6 +6,7 @@ const router = vi.hoisted(() => ({ delete: vi.fn(), patch: vi.fn() }));
 
 vi.mock('@inertiajs/vue3', () => ({
     router,
+    usePage: () => ({ props: {} }),
     Link: { props: ['href'], template: '<a :href="href"><slot /></a>' },
 }));
 

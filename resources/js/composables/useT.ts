@@ -6,10 +6,10 @@ export const useT = () => {
     const page = usePage();
 
     const t = (key: string, values: Record<string, string | number> = {}) => {
-        const text = page.props.translations?.[key] ?? key;
+        const text = page.props?.translations?.[key] ?? key;
 
         return text.replace(/:(\w+)/g, (mark: string, name: string) => (name in values ? String(values[name]) : mark));
     };
 
-    return { t, locale: computed(() => page.props.locale ?? 'en') };
+    return { t, locale: computed(() => page.props?.locale ?? 'en') };
 };

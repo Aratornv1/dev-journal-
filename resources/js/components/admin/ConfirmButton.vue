@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { Button } from '@/components/ui/button';
+import { useT } from '@/composables/useT';
+
+const { t } = useT();
 
 // Deleting takes two clicks: the first one only asks
 const emit = defineEmits<{ confirm: [] }>();
@@ -18,6 +21,6 @@ const press = () => {
 
 <template>
     <Button :variant="asking ? 'destructive' : 'outline'" size="sm" :class="asking ? '' : 'text-destructive'" @click="press">
-        {{ asking ? 'Delete for good' : 'Delete' }}
+        {{ asking ? t('Delete for good') : t('Delete') }}
     </Button>
 </template>
