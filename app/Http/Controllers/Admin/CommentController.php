@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\Admin\CommentResource;
 use App\Models\Comment;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
@@ -18,14 +19,7 @@ class CommentController extends Controller
         $comments = Comment::query()->with('article')
             ->orderByRaw('approved_at is not null')->latest('id')
             ->paginate(self::PER_PAGE)
-            ->through(fn (Comment $comment): array => [
-                'id' => $comment->id,
-                'authorName' => $comment->author_name,
-                'body' => $comment->body,
-                'isApproved' => $comment->approved_at !== null,
-                'writtenAt' => $comment->created_at?->format('j M Y H:i'),
-                'article' => $comment->article?->name,
-            ]);
+            ->through(fn (Comment $comment): array => (new CommentResource($comment))->resolve());
 
         return Inertia::render('admin/Comments', [
             'comments' => $comments,
@@ -36,7 +30,7 @@ class CommentController extends Controller
     public function approve(Comment $comment): RedirectResponse
     {
         $comment->forceFill(['approved_at' => $comment->approved_at ?? now()])->save();
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Comment approved.')]);
+        $this->toast(__('Comment approved.'));
 
         return back();
     }
@@ -44,7 +38,7 @@ class CommentController extends Controller
     public function destroy(Comment $comment): RedirectResponse
     {
         $comment->delete();
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Comment deleted.')]);
+        $this->toast(__('Comment deleted.'));
 
         return back();
     }

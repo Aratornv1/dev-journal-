@@ -4,6 +4,7 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
 
 export type PublicComment = { id: number; authorName: string; body: string; writtenAt: string | null };
 
@@ -31,7 +32,7 @@ const send = () => form.post(`/articles/${props.slug}/comments`, { preserveScrol
             </div>
             <div class="grid gap-1">
                 <Label for="comment-body">Comment</Label>
-                <textarea id="comment-body" v-model="form.body" maxlength="2000" rows="4" required class="bg-card rounded-md border p-3 text-sm" />
+                <Textarea id="comment-body" v-model="form.body" maxlength="2000" rows="4" required />
                 <InputError :message="form.errors.body" />
             </div>
             <!-- Hidden from people; a robot that fills it in is ignored -->

@@ -57,7 +57,7 @@ class ArticleController extends Controller
         $article->save();
         $this->saveCover($request, $article);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Article created.')]);
+        $this->toast(__('Article created.'));
 
         return to_route('admin.articles.edit', $article);
     }
@@ -72,7 +72,7 @@ class ArticleController extends Controller
         $article->update($request->attributesFor($article));
         $this->saveCover($request, $article);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Article saved.')]);
+        $this->toast(__('Article saved.'));
 
         return back();
     }
@@ -81,7 +81,7 @@ class ArticleController extends Controller
     {
         $article->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Article deleted. You can restore it.')]);
+        $this->toast(__('Article deleted. You can restore it.'));
 
         return back();
     }
@@ -90,7 +90,7 @@ class ArticleController extends Controller
     {
         $article->restore();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Article restored.')]);
+        $this->toast(__('Article restored.'));
 
         return back();
     }

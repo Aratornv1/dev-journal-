@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import { ref, useTemplateRef } from 'vue';
+import ConfirmButton from '@/components/admin/ConfirmButton.vue';
 import { Button } from '@/components/ui/button';
 import AdminLayout from '@/layouts/dj/AdminLayout.vue';
 import { postJson } from '@/lib/postJson';
@@ -10,7 +11,6 @@ defineProps<{ photos: { file: string; url: string; kilobytes: number; usedIn: nu
 const picker = useTemplateRef('picker');
 const problem = ref('');
 const copied = ref('');
-const confirming = ref('');
 
 const upload = async (event: Event) => {
     const input = event.target as HTMLInputElement;
@@ -38,7 +38,7 @@ const copy = async (file: string, url: string) => {
     copied.value = file;
 };
 
-const remove = (file: string) => router.delete(`/admin/media/${file}`, { preserveScroll: true, onFinish: () => (confirming.value = '') });
+const remove = (file: string) => router.delete(`/admin/media/${file}`, { preserveScroll: true });
 </script>
 
 <template>
@@ -56,10 +56,7 @@ const remove = (file: string) => router.delete(`/admin/media/${file}`, { preserv
                 <p class="text-muted-foreground text-sm">{{ photo.kilobytes }} KB · {{ photo.usedIn === 0 ? 'not used' : `used in ${photo.usedIn}` }}</p>
                 <div class="flex flex-wrap gap-2">
                     <Button variant="outline" size="sm" @click="copy(photo.file, photo.url)">{{ copied === photo.file ? 'Copied' : 'Copy Markdown' }}</Button>
-                    <template v-if="photo.usedIn === 0">
-                        <Button v-if="confirming !== photo.file" variant="outline" size="sm" class="text-destructive" @click="confirming = photo.file">Delete</Button>
-                        <Button v-else variant="destructive" size="sm" @click="remove(photo.file)">Delete for good</Button>
-                    </template>
+                    <ConfirmButton v-if="photo.usedIn === 0" @confirm="remove(photo.file)" />
                 </div>
             </li>
         </ul>
