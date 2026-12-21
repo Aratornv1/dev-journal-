@@ -18,6 +18,7 @@ const publishedAt = defineModel<string>('publishedAt', { required: true });
 const locale = defineModel<string>('locale', { required: true });
 const cover = defineModel<File | null>('cover', { required: true });
 const removeCover = defineModel<boolean>('removeCover', { required: true });
+const coverWidth = defineModel<number>('coverWidth', { required: true });
 </script>
 
 <template>
@@ -37,7 +38,7 @@ const removeCover = defineModel<boolean>('removeCover', { required: true });
             </select>
             <InputError :message="errors.locale" />
         </div>
-        <CoverField v-model:file="cover" v-model:remove="removeCover" :saved-url="coverUrl" />
+        <CoverField v-model:file="cover" v-model:remove="removeCover" v-model:width="coverWidth" :saved-url="coverUrl" />
         <InputError :message="errors.cover" />
         <p v-if="readingMinutes !== null" class="text-muted-foreground text-sm">Reading time: {{ readingMinutes }} min</p>
     </div>

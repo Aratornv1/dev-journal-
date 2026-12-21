@@ -3,6 +3,7 @@
 use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -56,4 +57,15 @@ test('an admin gives and removes rights of others but not their own', function (
 
     $this->patch("/admin/users/{$this->admin->id}", ['is_admin' => false])->assertStatus(422);
     expect($this->admin->refresh()->is_admin)->toBeTrue();
+});
+
+test('the width of the cover is kept and shown on the page', function () {
+    $article = Article::factory()->published()->create();
+
+    $this->actingAs($this->admin)->put("/admin/articles/{$article->id}", [
+        'name' => $article->name, 'slug' => $article->slug, 'body' => $article->body, 'locale' => 'en', 'status' => 'published',
+        'published_at' => '', 'cover' => UploadedFile::fake()->image('a.jpg', 800, 600), 'cover_width' => 50,
+    ])->assertSessionHasNoErrors();
+
+    $this->get("/articles/{$article->slug}")->assertInertia(fn (Assert $page) => $page->where('article.coverWidth', 50));
 });

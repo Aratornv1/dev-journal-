@@ -36,6 +36,7 @@ class PublicArticleController extends Controller
             'article' => [
                 ...$this->summary($article),
                 'coverUrl' => $article->coverUrl('large'),
+                'coverWidth' => $article->coverWidth(),
                 'html' => $markdown->toHtml($article->body),
                 'locale' => $article->locale,
             ],

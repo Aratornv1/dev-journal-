@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from 'vue';
+import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import ArticleBody from '@/components/ArticleBody.vue';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import { listPhotos, setPhotoWidth, WIDTHS } from '@/lib/photos';
 import { postJson } from '@/lib/postJson';
 import { snippets } from '@/lib/snippets';
 
@@ -13,6 +14,7 @@ const picker = useTemplateRef('picker');
 const preview = ref<string | null>(null);
 const problem = ref('');
 const busy = ref(false);
+const photos = computed(() => listPhotos(body.value));
 
 const insert = async (make: (selected: string) => string) => {
     const field = area.value;
@@ -89,6 +91,16 @@ const upload = (event: Event) => {
             </div>
             <textarea id="body" ref="area" v-model="body" rows="18" class="bg-card rounded-md border p-3 font-mono text-sm" required></textarea>
         </div>
+        <fieldset v-if="preview === null && photos.length > 0" class="grid gap-2 rounded-md border p-3">
+            <legend class="px-1 text-sm font-medium">Photos in the text: width on the page</legend>
+            <div v-for="(photo, index) in photos" :key="index" class="flex flex-wrap items-center gap-3">
+                <img :src="photo.url" alt="" class="bg-muted h-12 w-20 rounded object-contain" />
+                <span class="min-w-0 flex-1 truncate text-sm">{{ photo.alt || 'photo' }}</span>
+                <div class="flex gap-1" role="group" :aria-label="`Width of ${photo.alt || 'photo'} ${index + 1}`">
+                    <Button v-for="width in WIDTHS" :key="width" type="button" size="sm" :variant="photo.width === width ? 'default' : 'outline'" :aria-pressed="photo.width === width" @click="body = setPhotoWidth(body, index, width)">{{ width }}%</Button>
+                </div>
+            </div>
+        </fieldset>
         <div v-if="preview !== null" class="bg-card min-h-40 rounded-md border p-4">
             <ArticleBody :html="preview" />
         </div>

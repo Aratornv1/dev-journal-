@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 const props = defineProps<{ savedUrl: string | null }>();
 const file = defineModel<File | null>('file', { required: true });
 const remove = defineModel<boolean>('remove', { required: true });
+const width = defineModel<number>('width', { required: true });
 const input = useTemplateRef('input');
 
 // A chosen file is shown before it is saved
@@ -43,6 +44,14 @@ watch(file, (value) => {
         <img v-if="shown" :src="shown" alt="Cover preview" class="aspect-video w-full rounded-lg border object-cover" />
         <input id="cover" ref="input" type="file" accept="image/png,image/jpeg,image/webp" class="bg-card w-full rounded-md border p-2 text-sm" @change="choose" />
         <p class="text-muted-foreground text-xs">JPG, PNG or WebP up to 2 MB</p>
+        <div v-if="shown" class="grid gap-1">
+            <Label for="cover-width">Width on the article page</Label>
+            <select id="cover-width" v-model.number="width" class="bg-card h-9 rounded-md border px-3 text-sm">
+                <option :value="100">Full</option>
+                <option :value="75">Three quarters</option>
+                <option :value="50">Half</option>
+            </select>
+        </div>
         <Button v-if="shown" type="button" variant="outline" size="sm" class="justify-self-start" @click="clear">Remove cover</Button>
     </div>
 </template>

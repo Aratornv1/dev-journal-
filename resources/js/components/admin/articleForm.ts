@@ -8,6 +8,7 @@ export type ArticleFormData = {
     published_at: string;
     cover: File | null;
     remove_cover: boolean;
+    cover_width: number;
 };
 
 export type Option = { code: string; name: string };
