@@ -3,43 +3,31 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateUserRequest;
+use App\Http\Resources\Admin\UserResource;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class UserController extends Controller
 {
-    public function index(Request $request): Response
+    public function index(): Response
     {
-        $users = User::query()->withCount('articles')->orderBy('id')->get()->map(fn (User $user): array => [
-            'id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'isAdmin' => $user->is_admin,
-            'isVerified' => $user->email_verified_at !== null,
-            'articles' => $user->articles_count ?? 0,
-            'isYou' => $user->is($request->user()),
-        ])->values()->all();
+        $users = User::query()->withCount('articles')->orderBy('id')->get();
 
-        return Inertia::render('admin/Users', ['users' => $users]);
+        return Inertia::render('admin/Users', ['users' => UserResource::collection($users)->resolve()]);
     }
 
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(UpdateUserRequest $request, User $user): RedirectResponse
     {
-        $request->validate(['is_admin' => ['required', 'boolean']]);
-
         // So the last admin cannot lock everyone out
         abort_if($user->is($request->user()), 422, 'You cannot change your own rights.');
 
-        $admin = $request->boolean('is_admin');
-        $user->forceFill([
-            'is_admin' => $admin,
-            'email_verified_at' => $admin ? $user->email_verified_at ?? now() : $user->email_verified_at,
-        ])->save();
+        $isAdmin = $request->boolean('is_admin');
+        $user->changeAdminRights($isAdmin);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => $admin ? __('Admin rights given.') : __('Admin rights removed.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => $isAdmin ? __('Admin rights given.') : __('Admin rights removed.')]);
 
         return back();
     }

@@ -40,6 +40,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /** @var array<string, mixed> */
     protected $attributes = ['is_admin' => false];
 
+    // An admin must be able to open the admin pages, which need a confirmed email
+    public function changeAdminRights(bool $isAdmin): void
+    {
+        $this->forceFill([
+            'is_admin' => $isAdmin,
+            'email_verified_at' => $isAdmin ? $this->email_verified_at ?? now() : $this->email_verified_at,
+        ])->save();
+    }
+
     /**
      * @return HasMany<Article, $this>
      */
