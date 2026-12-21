@@ -12,6 +12,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Spatie\Image\Enums\Fit;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * @property int $id
@@ -26,10 +30,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  */
 #[Fillable(['name', 'slug', 'description', 'body', 'locale', 'status', 'published_at'])]
-class Article extends Model
+class Article extends Model implements HasMedia
 {
     /** @use HasFactory<ArticleFactory> */
-    use HasFactory, SoftDeletes;
+    use HasFactory, InteractsWithMedia, SoftDeletes;
+
+    public const COVER = 'cover';
 
     private const WORDS_PER_MINUTE = 200;
 
@@ -50,6 +56,26 @@ class Article extends Model
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function registerMediaCollections(): void
+    {
+        // One cover per article, in public/uploads like the photos of the text. A new one replaces the old file
+        $this->addMediaCollection(self::COVER)->singleFile()->useDisk('uploads')->acceptsMimeTypes(['image/jpeg', 'image/png', 'image/webp']);
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        // Made at upload time: the project has no queue worker
+        $this->addMediaConversion('thumb')->nonQueued()->fit(Fit::Crop, 600, 338);
+        $this->addMediaConversion('large')->nonQueued()->fit(Fit::Max, 1600, 900);
+    }
+
+    public function coverUrl(string $conversion): ?string
+    {
+        $url = $this->getFirstMediaUrl(self::COVER, $conversion);
+
+        return $url === '' ? null : $url;
     }
 
     public function readingMinutes(): int

@@ -15,6 +15,7 @@ defineProps<{ article: ArticleSummary & { html: string; locale: string } }>();
             <p class="text-muted-foreground text-sm font-medium" lang="en">{{ article.publishedAt }} · {{ article.readingMinutes }} min read</p>
             <h1 class="text-3xl font-bold md:text-5xl">{{ article.name }}</h1>
             <p v-if="article.description" class="text-muted-foreground text-lg">{{ article.description }}</p>
+            <img v-if="article.coverUrl" :src="article.coverUrl" alt="" class="w-full rounded-xl" />
             <ArticleBody :key="article.slug" :html="article.html" />
         </article>
     </SiteLayout>

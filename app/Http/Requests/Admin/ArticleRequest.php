@@ -38,6 +38,9 @@ class ArticleRequest extends FormRequest
             'locale' => ['required', Rule::exists(Locale::class, 'code')],
             'status' => ['required', Rule::enum(ArticleStatus::class)],
             'published_at' => ['nullable', 'date'],
+            // The size limit in pixels stops small files that unpack into huge pictures
+            'cover' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048', 'dimensions:max_width=6000,max_height=6000'],
+            'remove_cover' => ['boolean'],
         ];
     }
 }

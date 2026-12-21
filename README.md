@@ -7,6 +7,7 @@ A personal website built with Laravel 13, Vue 3 and Inertia, based on the offici
 - PHP 8.5 or newer
 - Composer 2
 - Node.js 24 or newer
+- The PHP extensions `gd` and `exif` for the cover pictures (on Windows uncomment `extension=gd` and `extension=exif` in `php.ini`)
 
 ## Setup
 
@@ -37,6 +38,8 @@ For local development `php artisan db:seed` creates a test admin and sample arti
 The body of an article is Markdown. The editor in the admin pages has buttons for headings, lists, tables, code, photos, charts and diagrams, and a preview. Raw HTML is removed. On the public page tables can be sorted (longer ones also searched), and diagrams can be zoomed, moved and opened full screen.
 
 A chart is a `chart` code block with JSON (`type` is `bar`, `line`, `pie` or `doughnut`); a diagram is a `mermaid` code block, see the [Mermaid syntax](https://mermaid.js.org/intro/). Photos (JPG, PNG, WebP or GIF up to 2 MB) are saved in `public/uploads`, which Git ignores.
+
+An article can have a cover picture, up to 2 MB. Smaller copies for the lists and the article page are made when it is saved ([spatie/laravel-medialibrary](https://spatie.be/docs/laravel-medialibrary)).
 
 `php artisan db:seed --class=ShowcaseArticleSeeder` adds an article that shows every block.
 
