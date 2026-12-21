@@ -54,8 +54,11 @@ class Article extends Model
 
     public function readingMinutes(): int
     {
+        // The data of charts and diagrams is not read as text
+        $text = (string) preg_replace('/^```(?:chart|mermaid)\b.*?^```/ms', '', $this->body);
+
         // Counts runs of non-space characters, so it works for Cyrillic text too
-        $words = (int) preg_match_all('/\S+/u', $this->body);
+        $words = (int) preg_match_all('/\S+/u', $text);
 
         return max(1, (int) ceil($words / self::WORDS_PER_MINUTE));
     }

@@ -38,6 +38,12 @@ test('tables, charts and diagrams keep what the page needs to draw them', functi
     expect($html)->toContain('<table>')->toContain('class="language-chart"')->toContain('class="language-mermaid"');
 });
 
+test('charts and diagrams do not count as reading time', function () {
+    $article = Article::factory()->make(['body' => "One two.\n\n```chart\n".str_repeat('word ', 900)."\n```\n"]);
+
+    expect($article->readingMinutes())->toBe(1);
+});
+
 test('only admins can preview and upload', function () {
     $this->actingAs(User::factory()->create());
 

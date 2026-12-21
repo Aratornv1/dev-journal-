@@ -34,9 +34,9 @@ For local development `php artisan db:seed` creates a test admin and sample arti
 
 ## Writing articles
 
-The body of an article is Markdown. The editor in the admin pages has buttons for headings, lists, tables, code and photos, and a preview. Raw HTML is removed. On the public page tables can be sorted (longer ones also searched).
+The body of an article is Markdown. The editor in the admin pages has buttons for headings, lists, tables, code, photos, charts and diagrams, and a preview. Raw HTML is removed. On the public page tables can be sorted (longer ones also searched), and diagrams can be zoomed, moved and opened full screen.
 
-Photos (JPG, PNG, WebP or GIF up to 2 MB) are saved in `public/uploads`, which Git ignores.
+A chart is a `chart` code block with JSON (`type` is `bar`, `line`, `pie` or `doughnut`); a diagram is a `mermaid` code block, see the [Mermaid syntax](https://mermaid.js.org/intro/). Photos (JPG, PNG, WebP or GIF up to 2 MB) are saved in `public/uploads`, which Git ignores.
 
 `php artisan db:seed --class=ShowcaseArticleSeeder` adds an article that shows every block.
 
