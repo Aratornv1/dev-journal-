@@ -81,6 +81,7 @@ class ArticleController extends Controller
             'publishedAt' => $article->published_at?->format(self::INPUT_FORMAT),
             'readingMinutes' => $article->readingMinutes(),
             'coverUrl' => $article->coverUrl('thumb'),
+            'coverWidth' => $article->coverWidth(),
         ]]);
     }
 
@@ -122,6 +123,12 @@ class ArticleController extends Controller
         } elseif ($request->boolean('remove_cover')) {
             $article->clearMediaCollection(Article::COVER);
         }
+
+        $width = $request->integer('cover_width');
+
+        if ($width > 0) {
+            $article->load('media')->getFirstMedia(Article::COVER)?->setCustomProperty('width', $width)->save();
+        }
     }
 
     /**
@@ -147,7 +154,7 @@ class ArticleController extends Controller
         /** @var array<string, mixed> $data */
         $data = $request->validated();
         // The picture is stored by saveCover, it is not a column of the article
-        unset($data['cover'], $data['remove_cover']);
+        unset($data['cover'], $data['remove_cover'], $data['cover_width']);
         $input = $request->string('published_at')->value();
         $current = $article?->published_at;
 

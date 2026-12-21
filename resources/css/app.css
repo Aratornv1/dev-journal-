@@ -226,3 +226,11 @@
 .article-figure:fullscreen .diagram-view { flex: 1; display: grid; place-content: center; }
 .article-figure:fullscreen svg { width: 92vw; max-width: none !important; max-height: 85vh; }
 
+/* Width of a photo, chosen in the editor. On a phone every photo keeps the full width. */
+.article-body img { display: block; margin-inline: auto; }
+@media (min-width: 640px) {
+    .article-body img[src$='#w25'] { width: 25%; }
+    .article-body img[src$='#w50'] { width: 50%; }
+    .article-body img[src$='#w75'] { width: 75%; }
+}
+

@@ -20,6 +20,7 @@ const props = defineProps<{
         publishedAt: string | null;
         readingMinutes: number;
         coverUrl: string | null;
+        coverWidth: number;
     } | null;
 }>();
 
@@ -33,6 +34,7 @@ const form = useForm<ArticleFormData>({
     published_at: props.article?.publishedAt ?? '',
     cover: null,
     remove_cover: false,
+    cover_width: props.article?.coverWidth ?? 100,
 });
 
 // Creating moves to the edit page of the same component, so the values the server filled in are copied back
@@ -65,7 +67,7 @@ const save = () => {
         </template>
         <form class="flex flex-col gap-6 lg:flex-row" @submit.prevent="save">
             <ArticleFields v-model:name="form.name" v-model:slug="form.slug" v-model:description="form.description" v-model:body="form.body" :errors="form.errors" />
-            <ArticleSettings v-model:status="form.status" v-model:published-at="form.published_at" v-model:locale="form.locale" :errors="form.errors" :reading-minutes="article?.readingMinutes ?? null" v-model:cover="form.cover" v-model:remove-cover="form.remove_cover" :cover-url="article?.coverUrl ?? null" :statuses="statuses" :locales="locales" />
+            <ArticleSettings v-model:status="form.status" v-model:published-at="form.published_at" v-model:locale="form.locale" :errors="form.errors" :reading-minutes="article?.readingMinutes ?? null" v-model:cover="form.cover" v-model:remove-cover="form.remove_cover" v-model:cover-width="form.cover_width" :cover-url="article?.coverUrl ?? null" :statuses="statuses" :locales="locales" />
         </form>
     </AdminLayout>
 </template>

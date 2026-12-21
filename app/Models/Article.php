@@ -78,6 +78,14 @@ class Article extends Model implements HasMedia
         return $url === '' ? null : $url;
     }
 
+    // Percent of the text column the cover takes on the article page
+    public function coverWidth(): int
+    {
+        $width = $this->getFirstMedia(self::COVER)?->getCustomProperty('width');
+
+        return is_int($width) ? $width : 100;
+    }
+
     public function readingMinutes(): int
     {
         // The data of charts and diagrams is not read as text

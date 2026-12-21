@@ -4,7 +4,7 @@ import ArticleBody from '@/components/ArticleBody.vue';
 import SiteLayout from '@/layouts/dj/SiteLayout.vue';
 import type { ArticleSummary } from '@/types/article';
 
-defineProps<{ article: ArticleSummary & { html: string; locale: string } }>();
+defineProps<{ article: ArticleSummary & { html: string; locale: string; coverWidth: number } }>();
 </script>
 
 <template>
@@ -15,7 +15,7 @@ defineProps<{ article: ArticleSummary & { html: string; locale: string } }>();
             <p class="text-muted-foreground text-sm font-medium" lang="en">{{ article.publishedAt }} · {{ article.readingMinutes }} min read</p>
             <h1 class="text-3xl font-bold md:text-5xl">{{ article.name }}</h1>
             <p v-if="article.description" class="text-muted-foreground text-lg">{{ article.description }}</p>
-            <img v-if="article.coverUrl" :src="article.coverUrl" alt="" class="w-full rounded-xl" />
+            <img v-if="article.coverUrl" :src="article.coverUrl" alt="" class="mx-auto rounded-xl max-sm:!w-full" :style="{ width: `${article.coverWidth}%` }" />
             <ArticleBody :key="article.slug" :html="article.html" />
         </article>
     </SiteLayout>
