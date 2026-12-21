@@ -6,6 +6,8 @@ use App\Enums\ArticleStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ArticleRequest;
 use App\Models\Article;
+use App\Models\ArticleStatusOption;
+use App\Models\Locale;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +48,7 @@ class ArticleController extends Controller
 
     public function create(): Response
     {
-        return Inertia::render('admin/ArticleEdit', ['article' => null]);
+        return Inertia::render('admin/ArticleEdit', ['article' => null, ...$this->options()]);
     }
 
     public function store(ArticleRequest $request): RedirectResponse
@@ -64,7 +66,7 @@ class ArticleController extends Controller
 
     public function edit(Article $article): Response
     {
-        return Inertia::render('admin/ArticleEdit', ['article' => [
+        return Inertia::render('admin/ArticleEdit', [...$this->options(), 'article' => [
             'id' => $article->id,
             'name' => $article->name,
             'slug' => $article->slug,
@@ -102,6 +104,21 @@ class ArticleController extends Controller
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Article restored.')]);
 
         return back();
+    }
+
+    /**
+     * The choices of the status and language fields.
+     *
+     * @return array{statuses: array<int, array{code: string, name: string}>, locales: array<int, array{code: string, name: string}>}
+     */
+    private function options(): array
+    {
+        return [
+            'statuses' => ArticleStatusOption::query()->get()
+                ->map(fn (ArticleStatusOption $status): array => ['code' => $status->code, 'name' => $status->name])->values()->all(),
+            'locales' => Locale::query()->orderBy('name')->get()
+                ->map(fn (Locale $locale): array => ['code' => $locale->code, 'name' => $locale->name])->values()->all(),
+        ];
     }
 
     /**

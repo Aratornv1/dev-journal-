@@ -8,6 +8,8 @@ export type ArticleFormData = {
     published_at: string;
 };
 
+export type Option = { code: string; name: string };
+
 export type ArticleRowData = {
     id: number;
     name: string;

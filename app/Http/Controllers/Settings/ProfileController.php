@@ -10,6 +10,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -52,6 +53,13 @@ class ProfileController extends Controller
     public function destroy(ProfileDeleteRequest $request): RedirectResponse
     {
         $user = $request->user() ?? throw new AuthenticationException;
+
+        // Soft deleted articles count too: they can still be restored
+        if ($user->articles()->withTrashed()->exists()) {
+            throw ValidationException::withMessages([
+                'password' => __('This account has articles, so it cannot be deleted.'),
+            ]);
+        }
 
         Auth::logout();
 
