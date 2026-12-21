@@ -7,6 +7,7 @@ use App\Models\Article;
 use App\Models\Locale;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -20,6 +21,33 @@ class ArticleRequest extends FormRequest
         $slug = $this->string('slug')->trim()->value();
 
         $this->merge(['slug' => Str::slug($slug !== '' ? $slug : $this->string('name')->value())]);
+    }
+
+    // The format of a datetime-local input; times are in the application time zone (UTC)
+    public const INPUT_FORMAT = 'Y-m-d\TH:i';
+
+    /**
+     * The columns to save. The cover fields are not columns, and the publication time depends on the status.
+     *
+     * @return array<string, mixed>
+     */
+    public function attributesFor(?Article $article): array
+    {
+        /** @var array<string, mixed> $data */
+        $data = $this->safe()->except(['cover', 'remove_cover', 'cover_width']);
+        $input = $this->string('published_at')->value();
+        $current = $article?->published_at;
+
+        if ($input !== '') {
+            // The input has no seconds: keep the stored time when the minute did not change
+            $data['published_at'] = $current?->format(self::INPUT_FORMAT) === $input ? $current : Carbon::parse($input);
+        } elseif ($this->string('status')->value() === ArticleStatus::Published->value) {
+            $data['published_at'] = $current ?? now();
+        } else {
+            $data['published_at'] = null;
+        }
+
+        return $data;
     }
 
     /**
