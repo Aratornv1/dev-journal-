@@ -2,8 +2,12 @@
 
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\EditorController;
+use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\PublicArticleController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', [PublicArticleController::class, 'home'])->name('home');
 Route::get('articles', [PublicArticleController::class, 'index'])->name('articles.index');
@@ -15,6 +19,10 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
     Route::get('/', [ArticleController::class, 'index'])->name('articles.index');
     Route::get('articles/create', [ArticleController::class, 'create'])->name('articles.create');
     Route::post('articles', [ArticleController::class, 'store'])->name('articles.store');
+    Route::get('media', [MediaController::class, 'index'])->name('media.index');
+    Route::delete('media/{file}', [MediaController::class, 'destroy'])->name('media.destroy');
+    Route::get('users', [UserController::class, 'index'])->name('users.index');
+    Route::patch('users/{user}', [UserController::class, 'update'])->name('users.update');
     Route::post('editor/preview', [EditorController::class, 'preview'])->name('editor.preview');
     Route::post('editor/upload', [EditorController::class, 'upload'])->name('editor.upload');
     Route::get('articles/{article}/edit', [ArticleController::class, 'edit'])->name('articles.edit');
@@ -24,7 +32,10 @@ Route::middleware(['auth', 'verified', 'can:admin'])->prefix('admin')->name('adm
 });
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'Dashboard')->name('dashboard');
+    // Login leads here; the starter kit page is empty, so admins go straight to their articles
+    Route::get('dashboard', fn (Request $request) => $request->user()?->is_admin
+        ? redirect()->route('admin.articles.index')
+        : Inertia::render('Dashboard'))->name('dashboard');
 });
 
 require __DIR__.'/settings.php';

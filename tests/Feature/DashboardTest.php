@@ -24,4 +24,11 @@ class DashboardTest extends TestCase
         $response = $this->get(route('dashboard'));
         $response->assertOk();
     }
+
+    public function test_admins_are_sent_to_the_admin_pages()
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->get(route('dashboard'))->assertRedirect(route('admin.articles.index'));
+    }
 }
