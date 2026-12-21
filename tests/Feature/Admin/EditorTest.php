@@ -10,8 +10,8 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-// The smallest valid PNG, so the test does not need the GD extension
-const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpjMwAAAABJRU5ErkJggg==';
+// A PNG with a wrong checksum: its first bytes are right, the rest cannot be read
+const DAMAGED_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWpjMwAAAABJRU5ErkJggg==';
 
 /**
  * A real file on disk: the fake files of Laravel take their type from the name, not from the content.
@@ -59,7 +59,7 @@ test('the preview is rendered like the public page', function () {
 
 test('a photo is stored under a random name', function () {
     Storage::fake('uploads');
-    $photo = upload('my photo.png', (string) base64_decode(PNG));
+    $photo = UploadedFile::fake()->image('my photo.png', 40, 20);
 
     $url = $this->actingAs(User::factory()->admin()->create())
         ->postJson('/admin/editor/upload', ['image' => $photo])->assertCreated()->json('url');
@@ -85,4 +85,27 @@ test('the sample article can be seeded twice', function () {
     $this->seed(ShowcaseArticleSeeder::class);
 
     expect(Article::query()->where('slug', 'how-a-request-travels')->count())->toBe(1);
+});
+
+test('a wide photo is stored at most 1600 pixels wide', function (string $name, int $expected) {
+    Storage::fake('uploads', ['url' => '/uploads']);
+
+    $url = $this->actingAs(User::factory()->admin()->create())
+        ->postJson('/admin/editor/upload', ['image' => UploadedFile::fake()->image($name, 2400, 1200)])->assertCreated()->json('url');
+
+    expect(getimagesize(Storage::disk('uploads')->path(basename($url)))[0] ?? null)->toBe($expected);
+})->with([['photo.jpg', 1600], ['photo.png', 1600], ['animation.gif', 2400]]);
+
+test('photos in the text are loaded lazily', function () {
+    expect(app(MarkdownRenderer::class)->toHtml('![a](/uploads/a.png)'))->toContain('loading="lazy"')->toContain('decoding="async"');
+});
+
+test('a damaged picture is refused and not kept', function () {
+    Storage::fake('uploads', ['url' => '/uploads']);
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->postJson('/admin/editor/upload', ['image' => upload('broken.png', (string) base64_decode(DAMAGED_PNG))])
+        ->assertUnprocessable()->assertJsonValidationErrors('image');
+
+    expect(Storage::disk('uploads')->allFiles())->toBe([]);
 });

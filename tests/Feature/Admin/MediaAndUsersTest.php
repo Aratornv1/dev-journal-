@@ -4,6 +4,7 @@ use App\Models\Article;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -68,4 +69,20 @@ test('the width of the cover is kept and shown on the page', function () {
     ])->assertSessionHasNoErrors();
 
     $this->get("/articles/{$article->slug}")->assertInertia(fn (Assert $page) => $page->where('article.coverWidth', 50));
+});
+
+test('the media page asks the database the same number of times for any number of photos', function () {
+    $queries = function (int $photos): int {
+        foreach (range(1, $photos) as $number) {
+            Storage::disk('uploads')->put("photo{$number}.png", 'x');
+        }
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $this->actingAs($this->admin)->get('/admin/media')->assertOk();
+
+        return count(DB::getQueryLog());
+    };
+
+    expect($queries(10))->toBe($queries(1));
 });

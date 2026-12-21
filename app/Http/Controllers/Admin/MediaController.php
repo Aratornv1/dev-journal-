@@ -18,13 +18,16 @@ class MediaController extends Controller
     {
         $disk = Storage::disk('uploads');
 
+        // All texts that show an uploaded file, read once for the whole page
+        $texts = Article::query()->withTrashed()->where('body', 'like', '%/uploads/%')->pluck('body')->all();
+
         $photos = collect($disk->files())
             ->filter(fn (string $file): bool => $this->isPhoto($file))
             ->map(fn (string $file): array => [
                 'file' => $file,
                 'url' => '/uploads/'.$file,
                 'kilobytes' => (int) ceil($disk->size($file) / 1024),
-                'usedIn' => $this->usedIn($file),
+                'usedIn' => count(array_filter($texts, fn (mixed $text): bool => is_string($text) && str_contains($text, '/uploads/'.$file))),
                 'changed' => $disk->lastModified($file),
             ])
             ->sortByDesc('changed')
